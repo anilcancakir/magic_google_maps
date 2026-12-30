@@ -8,14 +8,14 @@ import '../map_mark.dart';
 import '../map_position.dart';
 import '../map_view.dart';
 
-/// The driver `MagicMaps.fake` installs: the pretended map, with a record of
+/// The driver `MagicGoogleMaps.fake` installs: the pretended map, with a record of
 /// what the app shows on it and where it sends the camera.
 ///
 /// With more than one map it speaks of the one built last among those that are
 /// still there.
 ///
 /// ```dart
-/// final FakeMagicMaps maps = MagicMaps.fake();
+/// final FakeMagicGoogleMaps maps = MagicGoogleMaps.fake();
 /// await tester.pumpWidget(const NearbyPage());
 ///
 /// maps.tapMark('a');
@@ -24,7 +24,7 @@ import '../map_view.dart';
 /// maps.assertSelected('a');
 /// maps.assertShows(const MapPosition(41, 29));
 /// ```
-final class FakeMagicMaps implements MapDriver {
+final class FakeMagicGoogleMaps implements MapDriver {
   final PretendedMapDriver _pretended = const PretendedMapDriver();
   final List<MapCamera> _moves = <MapCamera>[];
 
@@ -168,7 +168,7 @@ final class FakeMagicMaps implements MapDriver {
 class _RecordedMap extends StatefulWidget {
   const _RecordedMap({required this.fake, required this.scene});
 
-  final FakeMagicMaps fake;
+  final FakeMagicGoogleMaps fake;
   final MapScene scene;
 
   @override

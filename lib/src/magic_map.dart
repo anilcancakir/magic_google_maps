@@ -4,7 +4,7 @@ import 'package:magic/magic.dart' show WindTheme;
 import 'camera/map_camera.dart';
 import 'camera/web_mercator.dart';
 import 'drivers/map_driver.dart';
-import 'facades/magic_maps.dart';
+import 'facades/magic_google_maps.dart';
 import 'magic_map_controller.dart';
 import 'map_mark.dart';
 import 'map_position.dart';
@@ -14,7 +14,7 @@ import 'map_view.dart';
 /// A map with marks of your own.
 ///
 /// It fills the space it is given, so that space has to be bounded. Which
-/// driver draws it is up to `MagicMaps`: Google on a phone, a map drawn in
+/// driver draws it is up to `MagicGoogleMaps`: Google on a phone, a map drawn in
 /// Flutter in a test.
 ///
 /// ```dart
@@ -110,7 +110,7 @@ class MagicMap extends StatefulWidget {
 }
 
 class _MagicMapState extends State<MagicMap> {
-  late final MapDriver _driver = MagicMaps.driver;
+  late final MapDriver _driver = MagicGoogleMaps.driver;
   late final MapCamera _start = MapCamera(
     widget.position,
     zoom: widget.zoom.clamp(MapCamera.minZoom, MapCamera.maxZoom),

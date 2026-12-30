@@ -15,7 +15,7 @@ A `MapMark` puts a place on a map, as a plain pin or with a Flutter widget as it
 
 ```dart
 import 'package:flutter/widgets.dart';
-import 'package:magic_maps/magic_maps.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
 
 const MapMark pin = MapMark(
   id: 'harbour',
@@ -87,7 +87,7 @@ Name the images of the picture in `images`:
 
 ```dart
 import 'package:flutter/widgets.dart';
-import 'package:magic_maps/magic_maps.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
 
 MapMark photoMark(String id, MapPosition position, String url) => MapMark(
   id: id,

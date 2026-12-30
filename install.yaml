@@ -1,4 +1,4 @@
-# magic_maps install manifest (PluginInstaller DSL schema v1).
+# magic_google_maps install manifest (PluginInstaller DSL schema v1).
 #
 # The config, its factory and the provider are written from here. The place of
 # the Google Maps key depends on the shape of the app's own native files (which
@@ -8,20 +8,20 @@
 # No key is asked for, printed or written: the two files that hold it are
 # created empty and added to .gitignore.
 
-plugin_name: magic_maps
+plugin_name: magic_google_maps
 
 publish:
-  install/magic_maps_config: lib/config/magic_maps.dart
+  install/magic_google_maps_config: lib/config/magic_google_maps.dart
 
 magic:
-  provider: MagicMapsServiceProvider
-  config_factory: magicMapsConfig
+  provider: MagicGoogleMapsServiceProvider
+  config_factory: magicGoogleMapsConfig
 
 bootstrap_command: maps:install
 
 post_install:
   message: |
-    Magic Maps installed. Next steps:
+    Magic Google Maps installed. Next steps:
 
     1. Make a key for each platform in the Google Cloud console, with the Maps
        SDK for Android and the Maps SDK for iOS switched on. Restrict it to the

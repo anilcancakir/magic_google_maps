@@ -69,7 +69,7 @@ updates:
           - minor
           - patch
     ignore:
-      - dependency-name: magic_maps
+      - dependency-name: magic_google_maps
 
   - package-ecosystem: github-actions
     directory: /

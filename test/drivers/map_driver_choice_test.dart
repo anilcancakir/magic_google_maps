@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:magic_maps/magic_maps.dart';
-import 'package:magic_maps/src/drivers/map_driver_choice.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
+import 'package:magic_google_maps/src/drivers/map_driver_choice.dart';
 
 MapDriver _choose(
   String configured, {

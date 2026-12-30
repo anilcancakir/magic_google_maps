@@ -1,10 +1,10 @@
 import 'package:magic/magic.dart';
 
-/// Maps configuration, read by `magic_maps`.
+/// Maps configuration, read by `magic_google_maps`.
 ///
 /// Written once by the installer, and yours to edit from here.
-Map<String, dynamic> get magicMapsConfig => {
-  'magic_maps': {
+Map<String, dynamic> get magicGoogleMapsConfig => {
+  'magic_google_maps': {
     // `google` draws on Android and iOS. `pretended` draws an invented map in
     // Flutter on every platform, without a key. Tests and `flutter-tester` take
     // the pretended one whatever stands here.

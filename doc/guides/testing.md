@@ -1,6 +1,6 @@
 # Testing
 
-Test and run a page with a map without a phone, a key or a mocking library: a pretended map takes Google's place, and `MagicMaps.fake` asserts on it.
+Test and run a page with a map without a phone, a key or a mocking library: a pretended map takes Google's place, and `MagicGoogleMaps.fake` asserts on it.
 
 - [The Pretended Map](#the-pretended-map)
 - [Tapping and Dragging](#tapping-and-dragging)
@@ -31,7 +31,7 @@ Each mark has a key:
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:magic_maps/magic_maps.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
 
 const MapPosition harbour = MapPosition(41.0214, 28.9756);
 
@@ -70,22 +70,22 @@ A mark outside the view has its key too, at the nearest edge, but takes no taps 
 <a name="the-fake"></a>
 ## The Fake
 
-`MagicMaps.fake()` installs a `FakeMagicMaps`: the pretended map with a record. Call it before the page is built, and `MagicMaps.unfake()` in `tearDown`.
+`MagicGoogleMaps.fake()` installs a `FakeMagicGoogleMaps`: the pretended map with a record. Call it before the page is built, and `MagicGoogleMaps.unfake()` in `tearDown`.
 
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:magic_maps/magic_maps.dart';
-import 'package:magic_maps/testing.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
+import 'package:magic_google_maps/testing.dart';
 
 const MapPosition harbour = MapPosition(41.0214, 28.9756);
 const MapPosition garden = MapPosition(41.0131, 28.9805);
 
 void main() {
-  tearDown(MagicMaps.unfake);
+  tearDown(MagicGoogleMaps.unfake);
 
   testWidgets('a tap on a mark shows its place', (WidgetTester tester) async {
-    final FakeMagicMaps maps = MagicMaps.fake();
+    final FakeMagicGoogleMaps maps = MagicGoogleMaps.fake();
     final MagicMapController controller = MagicMapController();
     await tester.pumpWidget(
       Directionality(
@@ -171,7 +171,7 @@ The app reads one env file, so `.env.pretended` holds every value the app needs.
 | Mistake | Fix |
 |:--------|:----|
 | Asserting on the camera right after a move | It glides: `await tester.pumpAndSettle()` first |
-| Calling `MagicMaps.fake()` after the page is built | A map keeps the driver it was built with |
+| Calling `MagicGoogleMaps.fake()` after the page is built | A map keeps the driver it was built with |
 | Leaving the fake in place | It is a static that `Magic.flush()` does not clear. Call `unfake` in `tearDown` |
 | Comparing the ground with a picture of the real place | It is invented |
 

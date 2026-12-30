@@ -1,24 +1,24 @@
 ---
-name: magic-maps
+name: magic-google-maps
 description: "Show places on a Google map with Flutter widgets as marks through MagicMap, move and style it, keep the native key out of git, and test the page on the pretended map."
 version: 1.0.0
-when_to_use: "Use when code imports package:magic_maps, touches MagicMap, MapMark, MagicMapController, MapStyle, MagicMaps or FakeMagicMaps, an app needs a map with places on it, or a phone shows a grey map or ends when a map opens."
+when_to_use: "Use when code imports package:magic_google_maps, touches MagicMap, MapMark, MagicMapController, MapStyle, MagicGoogleMaps or FakeMagicGoogleMaps, an app needs a map with places on it, or a phone shows a grey map or ends when a map opens."
 ---
 
-# magic_maps
+# magic_google_maps
 
 A map with the app's own marks for a Magic app: Google Maps on Android and iOS, and a map drawn in Flutter in tests, on `flutter-tester` and where the config says `pretended`. The page is the same on both.
 
-This skill covers `magic_maps` only: no routes, no search of places, no clusters. The position of the device is the `magic-location` skill, the framework the `magic-framework` skill.
+This skill covers `magic_google_maps` only: no routes, no search of places, no clusters. The position of the device is the `magic-location` skill, the framework the `magic-framework` skill.
 
 ## Install
 
 ```bash
-flutter pub add magic_maps
-dart run magic:dowel plugin:install magic_maps
+flutter pub add magic_google_maps
+dart run magic:dowel plugin:install magic_google_maps
 ```
 
-Requires Dart >=3.13 and Flutter >=3.47. The installer writes `lib/config/magic_maps.dart`, `MagicMapsServiceProvider` and, through `maps:install`, the place of the key in the native files.
+Requires Dart >=3.13 and Flutter >=3.47. The installer writes `lib/config/magic_google_maps.dart`, `MagicGoogleMapsServiceProvider` and, through `maps:install`, the place of the key in the native files.
 
 An Objective-C app delegate is not edited: paste the lines `maps:install` prints into `AppDelegate.m` or `.mm`.
 
@@ -44,19 +44,19 @@ An Objective-C app delegate is not edited: paste the lines `maps:install` prints
 
 ## Testing
 
-A widget test needs nothing: the pretended map is there. Tap a mark with `tester.tap(find.byKey(MapMark.keyOf('a')))`. To assert on the map, call `final maps = MagicMaps.fake();` before the page is built and `MagicMaps.unfake()` in `tearDown`. It has `tapMark(id)`, `tapMap(position)`, `marks`, `view`, `moves`, `assertMark(id)`, `assertMarks(ids)`, `assertSelected(id)`, `assertNothingSelected()`, `assertShows(position)`, `assertMoved()` and `assertNotMoved()`. Call `await tester.pumpAndSettle()` after a move: the camera glides.
+A widget test needs nothing: the pretended map is there. Tap a mark with `tester.tap(find.byKey(MapMark.keyOf('a')))`. To assert on the map, call `final maps = MagicGoogleMaps.fake();` before the page is built and `MagicGoogleMaps.unfake()` in `tearDown`. It has `tapMark(id)`, `tapMap(position)`, `marks`, `view`, `moves`, `assertMark(id)`, `assertMarks(ids)`, `assertSelected(id)`, `assertNothingSelected()`, `assertShows(position)`, `assertMoved()` and `assertNotMoved()`. Call `await tester.pumpAndSettle()` after a move: the camera glides.
 
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:magic_maps/magic_maps.dart';
-import 'package:magic_maps/testing.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
+import 'package:magic_google_maps/testing.dart';
 
 void main() {
-  tearDown(MagicMaps.unfake);
+  tearDown(MagicGoogleMaps.unfake);
 
   testWidgets('a tap names the place', (WidgetTester tester) async {
-    final FakeMagicMaps maps = MagicMaps.fake();
+    final FakeMagicGoogleMaps maps = MagicGoogleMaps.fake();
     final List<String> taps = <String>[];
     const MapPosition harbour = MapPosition(41.0214, 28.9756);
     await tester.pumpWidget(

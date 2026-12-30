@@ -1,6 +1,6 @@
-/// The test double of `magic_maps`, kept out of the runtime barrel.
+/// The test double of `magic_google_maps`, kept out of the runtime barrel.
 ///
-/// `MagicMaps.fake()` installs a [FakeMagicMaps].
+/// `MagicGoogleMaps.fake()` installs a [FakeMagicGoogleMaps].
 library;
 
-export 'src/testing/fake_magic_maps.dart';
+export 'src/testing/fake_magic_google_maps.dart';

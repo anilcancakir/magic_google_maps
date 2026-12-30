@@ -16,7 +16,7 @@ A map without a `style` takes `MapStyle.calm()`: quiet ground, so that the marks
 
 ```dart
 import 'package:flutter/widgets.dart';
-import 'package:magic_maps/magic_maps.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
 
 final MapStyle quiet = MapStyle.calm(hidesShops: true, hidesTransit: true);
 
@@ -37,7 +37,7 @@ Make the style once, outside `build`: it is a value, and equal ones change nothi
 
 ```dart
 import 'package:flutter/widgets.dart';
-import 'package:magic_maps/magic_maps.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
 
 final MapStyle warm = MapStyle.calm(
   light: const MapColors(

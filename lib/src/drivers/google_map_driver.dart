@@ -141,7 +141,7 @@ class _GoogleMapViewState extends State<_GoogleMapView>
         exception: FormatException(
           'Google refused the style of the map: $error',
         ),
-        library: 'magic_maps',
+        library: 'magic_google_maps',
         context: ErrorDescription('while styling a map'),
       ),
     );
@@ -340,7 +340,7 @@ class _GoogleMapViewState extends State<_GoogleMapView>
     final ValueChanged<String>? onMarkTap = widget.scene.onMarkTap;
 
     return Positioned.fromRect(
-      key: ValueKey<String>('magic_maps.semantics.${mark.id}'),
+      key: ValueKey<String>('magic_google_maps.semantics.${mark.id}'),
       rect: MarkSemantics.reachable(
         figure.boxAt(resting.toScreen(mark.position)),
         _size,

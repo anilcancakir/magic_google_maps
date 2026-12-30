@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug in magic_maps
+description: Report a bug in magic_google_maps
 labels: ["bug"]
 body:
   - type: markdown
@@ -60,7 +60,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: magic_maps Version
+      label: magic_google_maps Version
       placeholder: "1.0.0"
     validations:
       required: true

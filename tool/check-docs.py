@@ -37,7 +37,7 @@ from urllib.parse import unquote, urlsplit
 # The docs site serves a page at /magic/docs/<slug>/<section>/<page> and its raw
 # markdown, for LLMs, at the same URL with .md (site routes/docs.php). The
 # package landing, /magic/<slug>, sits outside this prefix.
-PACKAGE_SLUG = 'magic_maps'
+PACKAGE_SLUG = 'magic_google_maps'
 ECOSYSTEM_SLUG = PACKAGE_SLUG.removeprefix('magic_')
 SITE_ORIGIN = 'https://anilcancakir.com'
 DOC_URL_PREFIX = f'/magic/docs/{ECOSYSTEM_SLUG}/'

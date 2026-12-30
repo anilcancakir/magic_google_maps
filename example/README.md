@@ -1,4 +1,4 @@
-# magic_maps example
+# magic_google_maps example
 
 A map in the upper part and a sheet with the same places over the lower one. A tap on a mark or on a row selects the place and moves the map there, a tap beside the marks selects nothing, "All" fits every place into the part of the map the sheet leaves free, and the button at the top switches between light and dark. The row of the selected place shows it on a small still map.
 

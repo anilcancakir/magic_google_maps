@@ -25,11 +25,11 @@ class MapsInstallCommand extends DowelInstallCommand {
 
   @override
   String get description =>
-      'Write the magic_maps config and the place of the Google Maps key on '
+      'Write the magic_google_maps config and the place of the Google Maps key on '
       'Android and iOS.';
 
   @override
-  String pluginName(DowelContext ctx) => 'magic_maps';
+  String pluginName(DowelContext ctx) => 'magic_google_maps';
 
   /// The folder of this package, from the package config of the app at
   /// [projectRoot], or null when the app did not resolve it. Overridable in
@@ -50,7 +50,8 @@ class MapsInstallCommand extends DowelInstallCommand {
             (json['packages'] as List<dynamic>)
                 .cast<Map<String, dynamic>>()
                 .where(
-                  (Map<String, dynamic> each) => each['name'] == 'magic_maps',
+                  (Map<String, dynamic> each) =>
+                      each['name'] == 'magic_google_maps',
                 )
                 .firstOrNull;
 
@@ -71,7 +72,7 @@ class MapsInstallCommand extends DowelInstallCommand {
     final String? packageRoot = resolvePackageRoot(context.projectRoot);
     if (packageRoot == null) {
       ctx.output.error(
-        'magic_maps is not resolved in this project. '
+        'magic_google_maps is not resolved in this project. '
         'Run `flutter pub get` first.',
       );
       return 1;
@@ -119,14 +120,14 @@ class MapsInstallCommand extends DowelInstallCommand {
     required bool force,
   }) {
     final WriteFile config = WriteFile(
-      targetPath: 'lib/config/magic_maps.dart',
+      targetPath: 'lib/config/magic_google_maps.dart',
       content: context.stubs.load(
-        'install/magic_maps_config',
+        'install/magic_google_maps_config',
         searchPaths: <String>[stubs],
       ),
     );
     final bool isEdited = ConflictDetector(context)
-        .detect(<InstallOperation>[config], pluginName: 'magic_maps')
+        .detect(<InstallOperation>[config], pluginName: 'magic_google_maps')
         .isNotEmpty;
     if (!isEdited || force) {
       installer.writeFile(
@@ -136,17 +137,17 @@ class MapsInstallCommand extends DowelInstallCommand {
     }
 
     installer
-      ..injectProvider('MagicMapsServiceProvider')
+      ..injectProvider('MagicGoogleMapsServiceProvider')
       ..injectConfigFactory(
-        'magicMapsConfig',
-        package: 'config/magic_maps.dart',
+        'magicGoogleMapsConfig',
+        package: 'config/magic_google_maps.dart',
       );
   }
 
   int _render(DowelContext ctx, TransactionResult result) {
     switch (result) {
       case InstallSuccess(:final opCount):
-        ctx.output.success('magic_maps set up ($opCount steps).');
+        ctx.output.success('magic_google_maps set up ($opCount steps).');
         return 0;
       case InstallDryRun(:final opCount):
         ctx.output.info('[dry-run] $opCount steps staged; no files written.');

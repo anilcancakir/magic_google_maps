@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dowel/dowel.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:magic_maps/cli.dart';
+import 'package:magic_google_maps/cli.dart';
 
 /// Stands for a real key. No command may ever print it.
 const String _key = 'not-a-real-key-0123456789';
@@ -150,7 +150,7 @@ void main() {
   bool exists(String path) => File('${root.path}/$path').existsSync();
 
   setUp(() {
-    root = Directory.systemTemp.createTempSync('magic_maps_cli.');
+    root = Directory.systemTemp.createTempSync('magic_google_maps_cli.');
     write('pubspec.yaml', 'name: example\n');
     write('.gitignore', '/build/');
     write('lib/config/app.dart', _appConfig);
@@ -246,9 +246,15 @@ void main() {
         ]),
       );
 
-      expect(read('lib/config/magic_maps.dart'), contains('magicMapsConfig'));
-      expect(read('lib/config/app.dart'), contains('MagicMapsServiceProvider'));
-      expect(read('lib/main.dart'), contains('magicMapsConfig'));
+      expect(
+        read('lib/config/magic_google_maps.dart'),
+        contains('magicGoogleMapsConfig'),
+      );
+      expect(
+        read('lib/config/app.dart'),
+        contains('MagicGoogleMapsServiceProvider'),
+      );
+      expect(read('lib/main.dart'), contains('magicGoogleMapsConfig'));
     });
 
     for (final (String name, String delegate) in <(String, String)>[
@@ -392,8 +398,8 @@ void main() {
       write('android/maps.properties', 'MAPS_API_KEY=$_key\n');
       write('ios/Flutter/Maps.xcconfig', 'MAPS_API_KEY=$_key\n');
       write(
-        'lib/config/magic_maps.dart',
-        "${read('lib/config/magic_maps.dart')}// mine\n",
+        'lib/config/magic_google_maps.dart',
+        "${read('lib/config/magic_google_maps.dart')}// mine\n",
       );
       final Map<String, String> before = snapshot();
 
@@ -461,7 +467,7 @@ void main() {
       final (int code, String output) = await install();
 
       expect(code, 0, reason: output);
-      expect(exists('lib/config/magic_maps.dart'), isTrue);
+      expect(exists('lib/config/magic_google_maps.dart'), isTrue);
       expect(exists('android'), isFalse);
       expect(exists('.gitignore'), isFalse);
     });
@@ -472,7 +478,7 @@ void main() {
       final (int code, String output) = await install();
 
       expect(code, 0, reason: output);
-      expect(exists('lib/config/magic_maps.dart'), isFalse);
+      expect(exists('lib/config/magic_google_maps.dart'), isFalse);
       expect(read('lib/main.dart'), _main);
       expect(exists('android/maps.properties'), isTrue);
       expect((await doctor()).$2, isNot(contains('Config')));
@@ -491,7 +497,7 @@ void main() {
     test('finds the package through the config of the app', () {
       write(
         '.dart_tool/package_config.json',
-        '{"packages": [{"name": "magic_maps", "rootUri": "../with%20space"}]}',
+        '{"packages": [{"name": "magic_google_maps", "rootUri": "../with%20space"}]}',
       );
 
       final MapsInstallCommand command = MapsInstallCommand();
@@ -510,9 +516,12 @@ void main() {
       final (int code, String output) = await doctor();
 
       expect(code, 1);
-      expect(output, contains('lib/config/magic_maps.dart does not exist'));
-      expect(output, contains('does not list MagicMapsServiceProvider'));
-      expect(output, contains('does not hand magicMapsConfig'));
+      expect(
+        output,
+        contains('lib/config/magic_google_maps.dart does not exist'),
+      );
+      expect(output, contains('does not list MagicGoogleMapsServiceProvider'));
+      expect(output, contains('does not hand magicGoogleMapsConfig'));
       expect(output, contains('no value for com.google.android.geo.API_KEY'));
       expect(output, contains('does not call GMSServices.provideAPIKey'));
     });
