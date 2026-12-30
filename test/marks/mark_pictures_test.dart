@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:magic_maps/magic_maps.dart';
-import 'package:magic_maps/src/marks/mark_figure.dart';
-import 'package:magic_maps/src/marks/mark_look.dart';
-import 'package:magic_maps/src/marks/mark_pictures.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
+import 'package:magic_google_maps/src/marks/mark_figure.dart';
+import 'package:magic_google_maps/src/marks/mark_look.dart';
+import 'package:magic_google_maps/src/marks/mark_pictures.dart';
 
 void main() {
   /// The look of a mark with a picture, as a page would draw it.

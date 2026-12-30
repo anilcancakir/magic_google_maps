@@ -1,11 +1,11 @@
 name: Feature Request
-description: Suggest an improvement for magic_maps
+description: Suggest an improvement for magic_google_maps
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Have an idea for magic_maps? Say what the person sees on the map and what
+        Have an idea for magic_google_maps? Say what the person sees on the map and what
         they do with it. Routing, a search of places and the position of the device
         are out of scope.
 

@@ -80,5 +80,5 @@ final class MapMark {
 
   /// The key of the widget the pretended map draws for the mark [id], for a
   /// test that taps it: `tester.tap(find.byKey(MapMark.keyOf('a')))`.
-  static Key keyOf(String id) => ValueKey<String>('magic_maps.mark.$id');
+  static Key keyOf(String id) => ValueKey<String>('magic_google_maps.mark.$id');
 }

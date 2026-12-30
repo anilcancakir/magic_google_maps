@@ -18,7 +18,7 @@
 
 ```dart
 import 'package:flutter/widgets.dart';
-import 'package:magic_maps/magic_maps.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
 
 const MapPosition harbour = MapPosition(41.0214, 28.9756);
 
@@ -60,7 +60,7 @@ Google's own buttons (toolbar, zoom, compass, my location) are off.
 ## Moving the Camera
 
 ```dart
-import 'package:magic_maps/magic_maps.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
 
 final MagicMapController controller = MagicMapController();
 
@@ -87,7 +87,7 @@ A changed `position` or `zoom` on the widget does not move the map.
 `onMoved` answers the view once the camera rests somewhere else or turned another way, moved by a finger or by the controller. It is the place for a search in the area:
 
 ```dart
-import 'package:magic_maps/magic_maps.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
 
 bool isShown(MapView view, MapPosition place) => view.bounds.contains(place);
 ```
@@ -105,7 +105,7 @@ Lay the map under the whole page and say what the sheet covers:
 
 ```dart
 import 'package:flutter/widgets.dart';
-import 'package:magic_maps/magic_maps.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
 
 class MapWithSheet extends StatelessWidget {
   const MapWithSheet({required this.controller, required this.list, super.key});
@@ -161,7 +161,7 @@ Where a list on the same page has the same places, the list is easier to use: pa
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:magic/magic.dart';
-import 'package:magic_maps/magic_maps.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
 
 class CountingDriver implements MapDriver {
   int builds = 0;
@@ -175,7 +175,7 @@ class CountingDriver implements MapDriver {
 }
 
 void useOwnDriver() =>
-    Magic.singleton(MagicMaps.binding, () => CountingDriver());
+    Magic.singleton(MagicGoogleMaps.binding, () => CountingDriver());
 ```
 
 A driver calls `scene.onReady` once with a `MapCameraPort` the controller moves through, and `scene.onRest` whenever the camera came to rest. `MapCamera` and `MapProjection` do the counting between positions and pixels.
@@ -191,7 +191,7 @@ A driver calls `scene.onReady` once with a `MapCameraPort` the controller moves 
 | Treating a tap on the map as instant | Google waits about a third of a second for a second tap |
 | Expecting a tapped mark to move the camera | Call `moveTo` in `onMarkTap` |
 | Animating `padding` with a sheet | Each change sends the camera again. Set it when the sheet rests |
-| Building a map on the web or on desktop with the driver `google` | It throws an `UnsupportedError`. Set `magic_maps.driver` to `pretended` there |
+| Building a map on the web or on desktop with the driver `google` | It throws an `UnsupportedError`. Set `magic_google_maps.driver` to `pretended` there |
 
 <a name="related-documentation"></a>
 ## Related Documentation

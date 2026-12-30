@@ -78,8 +78,8 @@ jobs:
           cd "$RUNNER_TEMP/app"
           flutter pub add magic
           dart run magic:dowel magic:install --non-interactive
-          flutter pub add magic_maps --path "$GITHUB_WORKSPACE"
-          dart run magic:dowel plugin:install magic_maps --non-interactive
+          flutter pub add magic_google_maps --path "$GITHUB_WORKSPACE"
+          dart run magic:dowel plugin:install magic_google_maps --non-interactive
           cp "$GITHUB_WORKSPACE/example/lib/main.dart" lib/main.dart
 
       - name: Build it

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:magic_maps/magic_maps.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
 
 const Size _size = Size(390, 600);
 const MapPosition _centre = MapPosition(41, 29);

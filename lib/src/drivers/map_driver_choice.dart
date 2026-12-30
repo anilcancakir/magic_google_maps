@@ -6,7 +6,7 @@ import 'map_driver.dart';
 import 'pretended_map_driver.dart';
 import 'test_run_stub.dart' if (dart.library.io) 'test_run_io.dart';
 
-/// The names the config key `magic_maps.driver` takes.
+/// The names the config key `magic_google_maps.driver` takes.
 enum MapDriverName {
   /// Google Maps, on Android and iOS.
   google,
@@ -35,7 +35,7 @@ MapDriver chooseMapDriver(
   if (name == null) {
     throw ArgumentError.value(
       configured,
-      'magic_maps.driver',
+      'magic_google_maps.driver',
       'must be one of ${MapDriverName.values.map((n) => n.name).join(', ')}',
     );
   }
@@ -49,8 +49,8 @@ MapDriver chooseMapDriver(
       (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
   if (!isPhone) {
     throw UnsupportedError(
-      'The google driver of magic_maps draws on Android and iOS only. Set '
-      '`magic_maps.driver` to `pretended` on this platform.',
+      'The google driver of magic_google_maps draws on Android and iOS only. Set '
+      '`magic_google_maps.driver` to `pretended` on this platform.',
     );
   }
 

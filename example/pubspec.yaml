@@ -1,4 +1,4 @@
-name: magic_maps_example
+name: magic_google_maps_example
 description: Shows places on a map with marks of its own, a sheet with the same places, and a still map in a card.
 publish_to: 'none'
 
@@ -9,7 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  magic_maps:
+  magic_google_maps:
     path: ../
 
 dev_dependencies:

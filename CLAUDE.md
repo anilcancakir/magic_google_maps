@@ -1,4 +1,4 @@
-# Magic Maps Plugin
+# Magic Google Maps Plugin
 
 A map with the app's own marks for Flutter: `MagicMap` draws with Google Maps on Android and iOS (`google_maps_flutter`), and with a map invented in Flutter in tests, on `flutter-tester` and where the config says so. One driver contract stands between the widget and both. It takes the container, the config, the theme and the platform checks from `magic`.
 
@@ -17,8 +17,8 @@ The tests run against a stand-in for Google's plugin. After a change to `google_
 
 ```
 lib/
-├── magic_maps.dart                  # Barrel export, the public runtime API
-├── testing.dart                     # FakeMagicMaps, for tests of the app
+├── magic_google_maps.dart                  # Barrel export, the public runtime API
+├── testing.dart                     # FakeMagicGoogleMaps, for tests of the app
 ├── cli.dart                         # Flutter-free barrel: the dowel provider and its commands
 └── src/
     ├── magic_map.dart               # The widget: builds a MapScene, filters the rests, owns the port of the controller
@@ -29,14 +29,14 @@ lib/
     │                                # map_driver_choice (config and platform to driver), test_run_* (conditional import)
     ├── marks/                       # mark_figure (picture or plain pin), mark_look (what makes two bitmaps differ),
     │                                # mark_easel (widget to PNG), mark_pictures (the cache), mark_semantics, plain_pin
-    ├── facades/                     # MagicMaps: the driver, fake, unfake
-    ├── testing/                     # FakeMagicMaps: the pretended driver with a record
+    ├── facades/                     # MagicGoogleMaps: the driver, fake, unfake
+    ├── testing/                     # FakeMagicGoogleMaps: the pretended driver with a record
     └── cli/                         # maps:install, maps:doctor; imports `dart:` and the dowel barrel only
 assets/stubs/install/                # The published config
 install.yaml                         # Config, provider, factory; starts maps:install
 example/                             # A map with a sheet and a still map in a row; `flutter create` adds the platform folders
 doc/                                 # User docs, published by the docs site: getting-started/, basics/, guides/
-skills/magic-maps/                   # Agent skill, installed with `npx skills add anilcancakir/magic_maps`
+skills/magic-google-maps/                   # Agent skill, installed with `npx skills add anilcancakir/magic_google_maps`
 ```
 
 ## Driver Contract
@@ -66,7 +66,7 @@ Sync **before committing**; a change is not done while one of these is stale:
 
 1. **`CHANGELOG.md`**: Add entry under `[Unreleased]` section
 2. **`README.md`, `llms.txt` and the `doc/` pages**: Update if features, API, or usage changes
-3. **`skills/magic-maps/SKILL.md`**: Update when the API, a rule or a gotcha changes; its `version:` moves with the release
+3. **`skills/magic-google-maps/SKILL.md`**: Update when the API, a rule or a gotcha changes; its `version:` moves with the release
 4. **`CLAUDE.md`**: Update the architecture tree when files move
 5. **`example/`**: Keep `lib/main.dart` calling the real API
 
@@ -77,7 +77,7 @@ Red, green, refactor: write a failing test, the minimum code to pass it, then cl
 ## Testing
 
 - `test/support/map_app.dart` puts a map into a box of 390 by 600 at the upper left corner, so a test can count in the map's own pixels
-- `test/support/fake_google_maps.dart` is set as `GoogleMapsFlutterPlatform.instance`: it logs what arrives in order, and `drag`, `rest`, `tapMarker` and `tapMap` speak for Google. Bind `GoogleMapDriver` as `MagicMaps.binding` to get it under `flutter test`
+- `test/support/fake_google_maps.dart` is set as `GoogleMapsFlutterPlatform.instance`: it logs what arrives in order, and `drag`, `rest`, `tapMarker` and `tapMap` speak for Google. Bind `GoogleMapDriver` as `MagicGoogleMaps.binding` to get it under `flutter test`
 - A bitmap is drawn by the engine, outside the test's own clock: wait for it in `tester.runAsync`
 
 ## Key Gotchas
@@ -99,8 +99,8 @@ Red, green, refactor: write a failing test, the minimum code to pass it, then cl
 
 ## Release
 
-1. Open a `release:` PR that bumps `pubspec.yaml`, `skills/magic-maps/SKILL.md`, the version placeholder in `.github/ISSUE_TEMPLATE/bug_report.yml` and the `Version:` line above, and promotes `[Unreleased]` in `CHANGELOG.md`.
-2. After it merges, tag the merge commit with the bare version (no `v`). `publish.yml` runs from the tag; the pub.dev Admin tab holds repository `anilcancakir/magic_maps`, tag pattern `{{version}}` and push events only.
+1. Open a `release:` PR that bumps `pubspec.yaml`, `skills/magic-google-maps/SKILL.md`, the version placeholder in `.github/ISSUE_TEMPLATE/bug_report.yml` and the `Version:` line above, and promotes `[Unreleased]` in `CHANGELOG.md`.
+2. After it merges, tag the merge commit with the bare version (no `v`). `publish.yml` runs from the tag; the pub.dev Admin tab holds repository `anilcancakir/magic_google_maps`, tag pattern `{{version}}` and push events only.
 3. A failed `validate` is fixed forward: delete the tag, fix it on a PR and tag the new merge commit. If only `github-release` fails after pub.dev accepted the version, "Re-run failed jobs", or `gh release create <tag> --title <tag> --latest --verify-tag --notes-file <file>`.
 4. The first publish (1.0.0) is a manual `flutter pub publish`, since tag-triggered OIDC cannot create a package.
 

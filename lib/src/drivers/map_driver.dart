@@ -9,7 +9,7 @@ import '../map_view.dart';
 
 /// Draws maps for `MagicMap`: Google's, or the pretended one.
 ///
-/// Bind one of your own as `magic_maps` in the container to draw with something
+/// Bind one of your own as `magic_google_maps` in the container to draw with something
 /// else.
 abstract interface class MapDriver {
   /// The map of [scene], filling the space it is given.

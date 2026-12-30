@@ -1,6 +1,6 @@
 # Installation
 
-Add `magic_maps` to a Flutter app, give the native files a Google Maps key and check the way it takes.
+Add `magic_google_maps` to a Flutter app, give the native files a Google Maps key and check the way it takes.
 
 - [Install](#install)
 - [Requirements](#requirements)
@@ -15,15 +15,15 @@ Add `magic_maps` to a Flutter app, give the native files a Google Maps key and c
 ## Install
 
 ```bash
-flutter pub add magic_maps
-dart run magic:dowel plugin:install magic_maps
+flutter pub add magic_google_maps
+dart run magic:dowel plugin:install magic_google_maps
 ```
 
 ```dart
-import 'package:magic_maps/magic_maps.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
 ```
 
-The barrel is the only import of the app; everything under `src/` is private. The installer publishes `lib/config/magic_maps.dart`, registers `MagicMapsServiceProvider` in `lib/config/app.dart` and `magicMapsConfig` in `lib/main.dart`, and then runs `maps:install`, which writes the place of the key:
+The barrel is the only import of the app; everything under `src/` is private. The installer publishes `lib/config/magic_google_maps.dart`, registers `MagicGoogleMapsServiceProvider` in `lib/config/app.dart` and `magicGoogleMapsConfig` in `lib/main.dart`, and then runs `maps:install`, which writes the place of the key:
 
 | File | What it gets |
 |:-----|:-------------|
@@ -89,11 +89,11 @@ Dart sees neither, so no error reaches Flutter.
 <a name="configuration"></a>
 ## Configuration
 
-`lib/config/magic_maps.dart` has one value:
+`lib/config/magic_google_maps.dart` has one value:
 
 | Key | Default | Meaning |
 |:----|:--------|:--------|
-| `magic_maps.driver` | `google`, or `MAPS_DRIVER` in `.env` | `google` draws on Android and iOS, and throws an `UnsupportedError` when a map is built elsewhere. `pretended` draws an invented map in Flutter on every platform, without a key |
+| `magic_google_maps.driver` | `google`, or `MAPS_DRIVER` in `.env` | `google` draws on Android and iOS, and throws an `UnsupportedError` when a map is built elsewhere. `pretended` draws an invented map in Flutter on every platform, without a key |
 
 Any other name throws an `ArgumentError` when the first map is built. `flutter test` and the `flutter-tester` device take the pretended map whatever the config says. A phone takes it only when the config does.
 

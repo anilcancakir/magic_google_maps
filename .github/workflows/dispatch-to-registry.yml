@@ -1,11 +1,11 @@
-# Auto-sync the skills registry when a magic_maps release is published.
+# Auto-sync the skills registry when a magic_google_maps release is published.
 #
 # Called by publish.yml after its github-release job, so the dispatch happens
 # only once pub.dev has accepted the release; or run by hand. It is NOT
 # triggered by `release: [published]`: the release is created under the default
 # GITHUB_TOKEN, and GitHub starts no workflow run from an event raised by that
 # token, so such a trigger never fires. The registry's sync.yml receives the
-# repository_dispatch, pulls the skills/magic-maps/ subtree, bumps the
+# repository_dispatch, pulls the skills/magic-google-maps/ subtree, bumps the
 # version triplet, and pushes to master.
 #
 # Deliberately NOT on every push. A skill edit that lands on master between
@@ -75,7 +75,7 @@ jobs:
           event-type: skill-updated
           client-payload: |
             {
-              "source": "magic_maps",
+              "source": "magic_google_maps",
               "version": "${{ steps.ver.outputs.version }}",
               "sha": "${{ github.sha }}"
             }

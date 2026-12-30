@@ -9,7 +9,7 @@
 ^https://github\.com/login
 
 # A private vulnerability report needs a signed-in session.
-^https://github\.com/anilcancakir/magic_maps/security/advisories/new
+^https://github\.com/anilcancakir/magic_google_maps/security/advisories/new
 
 # Placeholder hosts inside example code.
 ^https?://([a-z0-9-]+\.)*example\.com

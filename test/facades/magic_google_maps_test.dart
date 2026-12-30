@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:magic/magic.dart';
 import 'package:magic/testing.dart';
-import 'package:magic_maps/magic_maps.dart';
-import 'package:magic_maps/testing.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
+import 'package:magic_google_maps/testing.dart';
 
 import '../support/map_app.dart';
 
@@ -60,30 +60,30 @@ class _PageState extends State<_Page> {
 
 void main() {
   MagicTest.init();
-  tearDown(MagicMaps.unfake);
+  tearDown(MagicGoogleMaps.unfake);
 
   group('the driver', () {
     test(
       'is the pretended one in a test, with and without a provider',
       () async {
-        expect(MagicMaps.driver, isA<PretendedMapDriver>());
+        expect(MagicGoogleMaps.driver, isA<PretendedMapDriver>());
 
-        Config.set('magic_maps', <String, dynamic>{'driver': 'google'});
-        await Magic.register(MagicMapsServiceProvider(Magic.app));
+        Config.set('magic_google_maps', <String, dynamic>{'driver': 'google'});
+        await Magic.register(MagicGoogleMapsServiceProvider(Magic.app));
 
-        expect(MagicMaps.driver, isA<PretendedMapDriver>());
+        expect(MagicGoogleMaps.driver, isA<PretendedMapDriver>());
       },
     );
 
     test('an unknown name fails with the first map, not at start', () async {
-      Config.set('magic_maps', <String, dynamic>{'driver': 'other'});
-      await Magic.register(MagicMapsServiceProvider(Magic.app));
+      Config.set('magic_google_maps', <String, dynamic>{'driver': 'other'});
+      await Magic.register(MagicGoogleMapsServiceProvider(Magic.app));
 
-      expect(() => MagicMaps.driver, throwsArgumentError);
+      expect(() => MagicGoogleMaps.driver, throwsArgumentError);
     });
 
     testWidgets('one bound by the app draws', (WidgetTester tester) async {
-      Magic.singleton(MagicMaps.binding, _OwnDriver.new);
+      Magic.singleton(MagicGoogleMaps.binding, _OwnDriver.new);
 
       await tester.pumpWidget(mapApp(const MagicMap(position: _here)));
 
@@ -97,7 +97,7 @@ void main() {
     ) async {
       late MapScene scene;
       Magic.singleton(
-        MagicMaps.binding,
+        MagicGoogleMaps.binding,
         () => _Spy((MapScene seen) => scene = seen),
       );
 
@@ -119,7 +119,7 @@ void main() {
 
   group('the fake', () {
     testWidgets('taps, records and asserts', (WidgetTester tester) async {
-      final FakeMagicMaps maps = MagicMaps.fake();
+      final FakeMagicGoogleMaps maps = MagicGoogleMaps.fake();
       expect(maps.view, isNull);
       expect(maps.marks, isEmpty);
       expect(() => maps.assertShows(_here), throwsAssertionError);
@@ -157,7 +157,7 @@ void main() {
     });
 
     testWidgets('says when nobody listens', (WidgetTester tester) async {
-      final FakeMagicMaps maps = MagicMaps.fake();
+      final FakeMagicGoogleMaps maps = MagicGoogleMaps.fake();
       await tester.pumpWidget(
         mapApp(
           const MagicMap(
@@ -176,7 +176,7 @@ void main() {
     testWidgets('speaks of the last map that is still there', (
       WidgetTester tester,
     ) async {
-      final FakeMagicMaps maps = MagicMaps.fake();
+      final FakeMagicGoogleMaps maps = MagicGoogleMaps.fake();
       // One instance, so that closing the second map does not build it again.
       const Widget first = Expanded(
         child: MagicMap(
@@ -220,10 +220,10 @@ void main() {
     });
 
     test('goes away with unfake', () {
-      MagicMaps.fake();
-      expect(MagicMaps.driver, isA<FakeMagicMaps>());
-      MagicMaps.unfake();
-      expect(MagicMaps.driver, isA<PretendedMapDriver>());
+      MagicGoogleMaps.fake();
+      expect(MagicGoogleMaps.driver, isA<FakeMagicGoogleMaps>());
+      MagicGoogleMaps.unfake();
+      expect(MagicGoogleMaps.driver, isA<PretendedMapDriver>());
     });
   });
 }

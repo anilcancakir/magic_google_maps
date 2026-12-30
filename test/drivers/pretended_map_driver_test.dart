@@ -4,9 +4,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:magic_maps/magic_maps.dart';
-import 'package:magic_maps/src/drivers/pretended_ground.dart';
-import 'package:magic_maps/src/marks/plain_pin.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
+import 'package:magic_google_maps/src/drivers/pretended_ground.dart';
+import 'package:magic_google_maps/src/marks/plain_pin.dart';
 
 import '../support/map_app.dart';
 

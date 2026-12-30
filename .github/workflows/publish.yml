@@ -42,7 +42,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           pubspec="$(awk '/^version:/ { print $2 }' pubspec.yaml)"
-          skill="$(awk '/^version:/ { print $2; exit }' skills/magic-maps/SKILL.md)"
+          skill="$(awk '/^version:/ { print $2; exit }' skills/magic-google-maps/SKILL.md)"
           if [ "$TAG" != "$pubspec" ] || [ "$TAG" != "$skill" ]; then
             echo "::error::Version mismatch: tag $TAG, pubspec.yaml $pubspec, skill $skill." >&2
             exit 1
@@ -131,7 +131,7 @@ jobs:
             --verify-tag \
             "$FLAG"
 
-  # Mirrors skills/magic-maps/ into the skill registry (anilcancakir/ai) after
+  # Mirrors skills/magic-google-maps/ into the skill registry (anilcancakir/ai) after
   # a stable release. Pre-releases are not mirrored. It runs only after the
   # GitHub Release job, so the registry never gets a skill whose release failed.
   registry:

@@ -4,7 +4,7 @@
 ///
 /// `MagicMap` shows it, `MagicMapController` moves it, `MapMark` puts a place
 /// on it with a Flutter widget as its picture, and `MapStyle` colours the
-/// ground for a light and a dark app. `package:magic_maps/testing.dart` has the
+/// ground for a light and a dark app. `package:magic_google_maps/testing.dart` has the
 /// fake.
 library;
 
@@ -13,10 +13,10 @@ export 'src/camera/map_projection.dart';
 export 'src/drivers/google_map_driver.dart';
 export 'src/drivers/map_driver.dart';
 export 'src/drivers/pretended_map_driver.dart';
-export 'src/facades/magic_maps.dart';
+export 'src/facades/magic_google_maps.dart';
+export 'src/magic_google_maps_service_provider.dart';
 export 'src/magic_map.dart';
 export 'src/magic_map_controller.dart';
-export 'src/magic_maps_service_provider.dart';
 export 'src/map_bounds.dart';
 export 'src/map_colors.dart';
 export 'src/map_mark.dart';

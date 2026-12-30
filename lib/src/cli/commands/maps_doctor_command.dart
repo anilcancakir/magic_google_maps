@@ -23,7 +23,7 @@ class MapsDoctorCommand extends DowelCommand {
 
   @override
   String get description =>
-      'Check the magic_maps config and the way of the Google Maps key on '
+      'Check the magic_google_maps config and the way of the Google Maps key on '
       'Android and iOS.';
 
   @override
@@ -59,7 +59,7 @@ class MapsDoctorCommand extends DowelCommand {
       if (PlatformHelper.hasPlatform(root, 'ios')) ('iOS', _ios(files)),
     ];
 
-    ctx.output.writeln('magic_maps doctor');
+    ctx.output.writeln('magic_google_maps doctor');
     int count = 0;
     for (final (String title, List<String> issues) in sections) {
       ctx.output
@@ -93,15 +93,15 @@ class MapsDoctorCommand extends DowelCommand {
   }
 
   List<String> _config(NativeFiles files) => <String>[
-    if (files.read('lib/config/magic_maps.dart') == null)
-      'lib/config/magic_maps.dart does not exist.',
+    if (files.read('lib/config/magic_google_maps.dart') == null)
+      'lib/config/magic_google_maps.dart does not exist.',
     if (!files
         .read(NativeFiles.appConfig)!
-        .contains('MagicMapsServiceProvider'))
-      '${NativeFiles.appConfig} does not list MagicMapsServiceProvider, so the '
+        .contains('MagicGoogleMapsServiceProvider'))
+      '${NativeFiles.appConfig} does not list MagicGoogleMapsServiceProvider, so the '
           'config is not read.',
-    if (!(files.read('lib/main.dart') ?? '').contains('magicMapsConfig'))
-      'lib/main.dart does not hand magicMapsConfig to Magic.init, so the '
+    if (!(files.read('lib/main.dart') ?? '').contains('magicGoogleMapsConfig'))
+      'lib/main.dart does not hand magicGoogleMapsConfig to Magic.init, so the '
           'config is not read.',
   ];
 

@@ -10,7 +10,7 @@ import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platf
     show GoogleMapsFlutterPlatform;
 import 'package:magic/magic.dart' show Magic;
 import 'package:magic/testing.dart';
-import 'package:magic_maps/magic_maps.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_google_maps.dart';
@@ -55,7 +55,7 @@ void main() {
   setUp(() {
     google = FakeGoogleMaps();
     GoogleMapsFlutterPlatform.instance = google;
-    Magic.singleton(MagicMaps.binding, () => const GoogleMapDriver());
+    Magic.singleton(MagicGoogleMaps.binding, () => const GoogleMapDriver());
   });
 
   /// Lets the engine draw the pictures of the marks, which takes real time.
@@ -806,7 +806,7 @@ void main() {
     );
     await tester.pump();
     Rect box() => tester.getRect(
-      find.byKey(const ValueKey<String>('magic_maps.semantics.a')),
+      find.byKey(const ValueKey<String>('magic_google_maps.semantics.a')),
     );
     expect(box().bottomCenter.dy, closeTo(300, 0.01));
 

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dowel/dowel.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:magic_maps/cli.dart';
+import 'package:magic_google_maps/cli.dart';
 
 /// Every `import`/`export` target declared by `lib/cli.dart` and the whole
 /// `lib/src/cli/` tree, read off disk so a file added later is covered too.
@@ -29,7 +29,7 @@ Iterable<String> _cliTreeImportTargets() {
 void main() {
   test('the provider contributes the install and the doctor', () {
     expect(
-      MagicMapsDowelProvider().commands().map((DowelCommand c) => c.name),
+      MagicGoogleMapsDowelProvider().commands().map((DowelCommand c) => c.name),
       <String>['maps:install', 'maps:doctor'],
     );
   });
@@ -50,8 +50,10 @@ void main() {
   test('install.yaml publishes the config and starts maps:install', () {
     final InstallManifest manifest = ManifestParser.parseFile('install.yaml');
 
-    expect(manifest.pluginName, 'magic_maps');
-    expect(manifest.publish.values, <String>['lib/config/magic_maps.dart']);
+    expect(manifest.pluginName, 'magic_google_maps');
+    expect(manifest.publish.values, <String>[
+      'lib/config/magic_google_maps.dart',
+    ]);
     expect(manifest.bootstrapCommand, 'maps:install');
     expect(manifest.postInstall.message, contains('android/maps.properties'));
     expect(manifest.postInstall.message, contains('ios/Flutter/Maps.xcconfig'));

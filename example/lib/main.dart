@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:magic_maps/magic_maps.dart';
+import 'package:magic_google_maps/magic_google_maps.dart';
 
 void main() => runApp(const ExampleApp());
 
@@ -56,7 +56,7 @@ class ExampleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => WidgetsApp(
-    title: 'magic_maps example',
+    title: 'magic_google_maps example',
     color: Palette.light.accent,
     debugShowCheckedModeBanner: false,
     pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
