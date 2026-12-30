@@ -1,0 +1,40 @@
+# magic_maps install manifest (PluginInstaller DSL schema v1).
+#
+# The config, its factory and the provider are written from here. The place of
+# the Google Maps key depends on the shape of the app's own native files (which
+# Gradle language, which AppDelegate, which xcconfigs), so `maps:install` writes
+# it: plugin:install runs that command by itself after this manifest.
+#
+# No key is asked for, printed or written: the two files that hold it are
+# created empty and added to .gitignore.
+
+plugin_name: magic_maps
+
+publish:
+  install/magic_maps_config: lib/config/magic_maps.dart
+
+magic:
+  provider: MagicMapsServiceProvider
+  config_factory: magicMapsConfig
+
+bootstrap_command: maps:install
+
+post_install:
+  message: |
+    Magic Maps installed. Next steps:
+
+    1. Make a key for each platform in the Google Cloud console, with the Maps
+       SDK for Android and the Maps SDK for iOS switched on. Restrict it to the
+       app: package name and SHA-1 on Android, bundle id on iOS.
+
+    2. Put the keys into the two files git does not see:
+
+         android/maps.properties    MAPS_API_KEY=<the Android key>
+         ios/Flutter/Maps.xcconfig  MAPS_API_KEY=<the iOS key>
+
+    3. Look for what is missing:
+
+         dart run magic:dowel maps:doctor
+
+    A phone without a key ends the app when the first map opens. Tests and
+    `flutter-tester` need no key.
