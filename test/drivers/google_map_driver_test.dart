@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart'
@@ -12,6 +11,7 @@ import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platf
 import 'package:magic/magic.dart' show Magic;
 import 'package:magic/testing.dart';
 import 'package:magic_maps/magic_maps.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_google_maps.dart';
 import '../support/map_app.dart';
@@ -32,6 +32,19 @@ class _SlowImage extends ImageProvider<_SlowImage> {
   @override
   ImageStreamCompleter loadImage(_SlowImage key, ImageDecoderCallback decode) =>
       OneFrameImageStreamCompleter(_image.future);
+}
+
+/// Paints nothing and says when it was asked to.
+class _Blank extends CustomPainter {
+  const _Blank(this.onPaint);
+
+  final VoidCallback onPaint;
+
+  @override
+  void paint(Canvas canvas, Size size) => onPaint();
+
+  @override
+  bool shouldRepaint(_Blank oldDelegate) => false;
 }
 
 void main() {
@@ -170,6 +183,96 @@ void main() {
       await draw(tester);
 
       expect(builds, <Brightness>[Brightness.light, Brightness.dark]);
+    });
+
+    for (final Duration change in const <Duration>[
+      kThemeAnimationDuration,
+      Duration(milliseconds: 600),
+    ]) {
+      testWidgets('a mark waits for a theme that takes $change to change', (
+        WidgetTester tester,
+      ) async {
+        Widget app(Brightness brightness) => MaterialApp(
+          theme: ThemeData(
+            colorScheme: const ColorScheme.light(primary: Color(0xFFFF0000)),
+          ),
+          darkTheme: ThemeData(
+            colorScheme: const ColorScheme.dark(primary: Color(0xFF00FF00)),
+          ),
+          themeMode: brightness == Brightness.light
+              ? ThemeMode.light
+              : ThemeMode.dark,
+          themeAnimationDuration: change,
+          home: MagicMap(
+            position: _centre,
+            brightness: brightness,
+            marks: <MapMark>[
+              MapMark(
+                id: 'a',
+                position: _centre,
+                label: 'a',
+                builder: (BuildContext context, _) =>
+                    ColoredBox(color: Theme.of(context).colorScheme.primary),
+              ),
+            ],
+          ),
+        );
+        await tester.pumpWidget(app(Brightness.light));
+        await draw(tester);
+        final BitmapDescriptor light = marker('a').icon;
+
+        await tester.pumpWidget(app(Brightness.dark));
+        await draw(tester);
+        expect(marker('a').icon, same(light), reason: 'still changing');
+
+        for (int step = 0; step < 20; step++) {
+          await tester.pump(const Duration(milliseconds: 50));
+          expect(google.markers, hasLength(1));
+        }
+        await draw(tester);
+
+        expect((await decoded(tester, 'a')).$3, const Color(0xFF00FF00));
+      });
+    }
+
+    testWidgets('the picture with its images has tries of its own', (
+      WidgetTester tester,
+    ) async {
+      int paints = 0;
+      final Completer<ImageInfo> photo = Completer<ImageInfo>();
+      final _SlowImage provider = _SlowImage(photo);
+      await tester.pumpWidget(
+        mapApp(
+          MagicMap(
+            position: _centre,
+            marks: <MapMark>[
+              MapMark(
+                id: 'a',
+                position: _centre,
+                label: 'a',
+                images: <ImageProvider>[provider],
+                builder: (_, _) => CustomPaint(
+                  painter: _Blank(() => paints++),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      await draw(tester);
+      expect(paints, 3);
+
+      photo.complete(
+        ImageInfo(
+          image: (await tester.runAsync(
+            () => createTestImage(width: 4, height: 4),
+          ))!,
+        ),
+      );
+      await draw(tester);
+
+      expect(paints, 5);
     });
 
     testWidgets('a picture with a photo is drawn at once and again with it', (
@@ -446,6 +549,92 @@ void main() {
         ..rest();
       expect(views.single.position, const MapPosition(40, 28));
       expect(views.single.zoom, 11);
+    });
+
+    testWidgets('reports a turn around the same place', (
+      WidgetTester tester,
+    ) async {
+      final List<MapView> views = <MapView>[];
+      Widget app({double bottom = 0}) => mapApp(
+        MagicMap(
+          position: _centre,
+          rotates: true,
+          padding: EdgeInsets.only(bottom: bottom),
+          onMoved: views.add,
+        ),
+      );
+      await tester.pumpWidget(app());
+      await tester.pump();
+      void turn(double bearing) => google.drag(
+        CameraPosition(
+          target: const LatLng(41, 29),
+          zoom: 14,
+          bearing: bearing,
+        ),
+      );
+
+      turn(359.999999);
+      expect(views, isEmpty);
+
+      turn(90);
+      expect(views, hasLength(1));
+      turn(90.000001);
+      expect(views, hasLength(1));
+
+      // Another padding shows other bounds, and nobody moved the camera.
+      await tester.pumpWidget(app(bottom: 200));
+      await tester.pump();
+      google.rest();
+      expect(views, hasLength(1));
+    });
+
+    testWidgets('keeps its goal over a rest that was on its way', (
+      WidgetTester tester,
+    ) async {
+      final MagicMapController controller = MagicMapController();
+      final List<MapView> views = <MapView>[];
+      await tester.pumpWidget(
+        mapApp(
+          MagicMap(
+            position: _centre,
+            controller: controller,
+            onMoved: views.add,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      controller.moveTo(_north, zoom: 17);
+      google.rest();
+      expect(controller.view!.position, _north);
+      expect(controller.view!.zoom, 17);
+      expect(views, isEmpty);
+
+      // It arrives, and the map follows the camera again.
+      google.drag(const CameraPosition(target: LatLng(41.01, 29), zoom: 17));
+      expect(views.single.position, _north);
+      google.drag(const CameraPosition(target: LatLng(40, 28), zoom: 11));
+      expect(controller.view!.zoom, 11);
+    });
+
+    testWidgets('gives its goal up when a finger takes the map', (
+      WidgetTester tester,
+    ) async {
+      final MagicMapController controller = MagicMapController();
+      await tester.pumpWidget(
+        mapApp(MagicMap(position: _centre, controller: controller)),
+      );
+      await tester.pump();
+      controller.moveTo(_north, zoom: 17);
+
+      final TestGesture finger = await tester.startGesture(
+        const Offset(195, 300),
+      );
+      google.drag(const CameraPosition(target: LatLng(40, 28), zoom: 11));
+      await finger.up();
+
+      expect(controller.view!.position, const MapPosition(40, 28));
+      expect(controller.view!.zoom, 11);
     });
 
     testWidgets('glides with the controller, or jumps', (

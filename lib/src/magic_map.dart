@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:magic/magic.dart' show WindTheme;
 
 import 'camera/map_camera.dart';
+import 'camera/web_mercator.dart';
 import 'drivers/map_driver.dart';
 import 'facades/magic_maps.dart';
 import 'magic_map_controller.dart';
@@ -66,8 +67,8 @@ class MagicMap extends StatefulWidget {
   /// one.
   final ValueChanged<MapPosition>? onMapTap;
 
-  /// Called when the camera has come to rest somewhere else, moved by the
-  /// person or by [controller]. Not called for the start.
+  /// Called when the camera has come to rest somewhere else, or turned another
+  /// way, moved by the person or by [controller]. Not called for the start.
   final ValueChanged<MapView>? onMoved;
 
   /// What covers the edges of the map in logical pixels, such as a sheet over
@@ -117,6 +118,7 @@ class _MagicMapState extends State<MagicMap> {
 
   late MapPosition _reportedPosition = _start.position;
   late double _reportedZoom = _start.zoom;
+  late double _reportedBearing = _start.bearing;
   MapCameraPort? _port;
 
   @override
@@ -147,14 +149,20 @@ class _MagicMapState extends State<MagicMap> {
   /// map for the first time, and answers with rounded numbers.
   void _onRest(MapView view) {
     if (!mounted) return;
+    // A turn around the same place changes the bounds and nothing else in the
+    // view. The bounds also change with the padding and the size, where nobody
+    // moved the camera, so the direction is compared in their place.
+    final double bearing = _port?.projection.camera.bearing ?? _start.bearing;
     final bool isSame =
         (view.position.latitude - _reportedPosition.latitude).abs() < 1e-6 &&
         (view.position.longitude - _reportedPosition.longitude).abs() < 1e-6 &&
-        (view.zoom - _reportedZoom).abs() < 1e-3;
+        (view.zoom - _reportedZoom).abs() < 1e-3 &&
+        WebMercator.degreesApart(bearing, _reportedBearing) < 0.1;
     if (isSame) return;
 
     _reportedPosition = view.position;
     _reportedZoom = view.zoom;
+    _reportedBearing = bearing;
     widget.onMoved?.call(view);
   }
 

@@ -275,7 +275,9 @@ class _PretendedMapState extends State<_PretendedMap>
           ? GestureDetector(
               behavior: HitTestBehavior.opaque,
               excludeFromSemantics: true,
-              onTap: onTap,
+              // A mark keeps its tap from the map also where nobody listens
+              // for it, as Google's markers do.
+              onTap: onTap ?? (widget.scene.interactive ? () {} : null),
               child: MarkSemantics(
                 label: mark.label,
                 selected: mark.selected,

@@ -12,8 +12,8 @@ import '../native_files.dart';
 /// an empty `ios/Flutter/Maps.xcconfig` behind `Info.plist` and
 /// `AppDelegate.swift`. Both files go to `.gitignore`. A key that the app
 /// already hands to Google in another way is left alone, and so is everything a
-/// former run wrote. What it cannot place in a file of an unusual shape it
-/// prints, for a person to add.
+/// former run wrote. What it cannot place, in a file of an unusual shape or in
+/// an Objective-C delegate, it prints for a person to add.
 ///
 /// ```bash
 /// dart run magic:dowel maps:install
@@ -180,13 +180,17 @@ class _KeyPlan {
   /// without one, so an app without it gets the place of the key only.
   bool get isMagicApp => _files.read(NativeFiles.appConfig) != null;
 
+  /// Written out in the script `java.util` would not be found: Gradle's own
+  /// `java` stands in the way.
+  static const String _kotlinImport = 'import java.util.Properties';
+
   static const String _kotlin =
       '''
 \n        // The Google Maps key, from a file git does not see.
-        manifestPlaceholders["${NativeFiles.placeholder}"] = rootProject.file("maps.properties")
-            .takeIf { it.exists() }?.readLines()
-            ?.firstOrNull { it.startsWith("${NativeFiles.variable}=") }
-            ?.substringAfter("=")?.trim().orEmpty()''';
+        manifestPlaceholders["${NativeFiles.placeholder}"] = Properties().apply {
+            val source = rootProject.file("maps.properties")
+            if (source.exists()) source.inputStream().use { load(it) }
+        }.getProperty("${NativeFiles.variable}", "").trim()''';
 
   static const String _groovy = '''
 \n        // The Google Maps key, from a file git does not see.
@@ -201,6 +205,16 @@ class _KeyPlan {
 \n    // The Google Maps key, from Info.plist. Google wants it before the first map.
     if let key = Bundle.main.object(forInfoDictionaryKey: "${NativeFiles.plistKey}") as? String, !key.isEmpty {
       GMSServices.provideAPIKey(key)
+    }''';
+
+  static const String _objectiveC =
+      '''
+\n#import <GoogleMaps/GoogleMaps.h>
+
+    // The Google Maps key, from Info.plist. Google wants it before the first map.
+    NSString *mapsKey = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"${NativeFiles.plistKey}"];
+    if (mapsKey.length > 0) {
+      [GMSServices provideAPIKey:mapsKey];
     }''';
 
   static final RegExp _defaultConfig = RegExp(r'defaultConfig\s*\{');
@@ -235,15 +249,24 @@ class _KeyPlan {
     }
     final String script = _files.read(gradle)!;
     if (!script.contains(NativeFiles.placeholder)) {
-      final String code = gradle.endsWith('.kts') ? _kotlin : _groovy;
+      final bool isKotlin = gradle.endsWith('.kts');
+      final String code = isKotlin ? _kotlin : _groovy;
       if (_defaultConfig.hasMatch(script)) {
+        if (isKotlin) {
+          _addImport(gradle, _kotlinImport, before: RegExp(r'^'), gap: '\n');
+        }
         _installer.injectAfter(
           targetFile: gradle,
           pattern: _defaultConfig,
           code: code,
         );
       } else {
-        byHand.add('Add this to the default config in $gradle:\n$code');
+        final String import = isKotlin
+            ? '`$_kotlinImport` at its top and '
+            : '';
+        byHand.add(
+          'Add ${import}this to the default config in $gradle:\n$code',
+        );
       }
     }
     _writeOnce(
@@ -260,11 +283,21 @@ class _KeyPlan {
     final String? plist = _files.read(NativeFiles.infoPlist);
     if (plist == null) return false;
 
-    final String? delegate = _files.read(NativeFiles.appDelegate);
-    final bool isProvided = delegate?.contains('provideAPIKey') ?? false;
-    if (isProvided && !delegate!.contains(NativeFiles.plistKey)) return false;
+    final String path = _files.delegate;
+    final String delegate = _files.code(path);
+    final bool isProvided = delegate.contains('provideAPIKey');
+    if (isProvided && !delegate.contains(NativeFiles.plistKey)) return false;
 
-    if (!isProvided) _stageDelegate(delegate);
+    if (!isProvided) {
+      if (path == NativeFiles.appDelegate) {
+        _stageDelegate(_files.read(path));
+      } else {
+        byHand.add(
+          'Add this import to $path, and the rest to the start of its launch '
+          'method:\n$_objectiveC',
+        );
+      }
+    }
     if (!plist.contains('<key>${NativeFiles.plistKey}</key>')) {
       _installer.injectInfoPlistKey(
         key: NativeFiles.plistKey,
@@ -301,13 +334,11 @@ class _KeyPlan {
       return;
     }
 
-    if (!delegate.contains('import GoogleMaps')) {
-      _installer.injectBefore(
-        targetFile: NativeFiles.appDelegate,
-        pattern: _firstImport,
-        code: 'import GoogleMaps\n',
-      );
-    }
+    _addImport(
+      NativeFiles.appDelegate,
+      'import GoogleMaps',
+      before: _firstImport,
+    );
     _installer.injectAfter(
       targetFile: NativeFiles.appDelegate,
       pattern: _launch,
@@ -333,6 +364,28 @@ class _KeyPlan {
       targetFile: '.gitignore',
       pattern: RegExp(r'$'),
       code: '${ignored.isEmpty || ignored.endsWith('\n') ? '' : '\n'}\n$code',
+    );
+  }
+
+  /// Puts [import] and [gap] before the match of [before] in [path], unless the
+  /// code there has it. The installer skips a text the file already holds, in a
+  /// comment too, so a commented out import gets a line of its own above the
+  /// new one.
+  void _addImport(
+    String path,
+    String import, {
+    required RegExp before,
+    String gap = '',
+  }) {
+    if (_files.code(path).contains(import)) return;
+
+    final String note = _files.read(path)!.contains(import)
+        ? '// For the Google Maps key.\n'
+        : '';
+    _installer.injectBefore(
+      targetFile: path,
+      pattern: before,
+      code: '$note$import\n$gap',
     );
   }
 

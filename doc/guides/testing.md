@@ -119,7 +119,7 @@ void main() {
 | `view` | What the map shows, or `null` before there is one |
 | `moves` | The cameras the controller asked for, oldest first |
 
-With more than one map on the screen, the fake speaks of the one built last.
+With more than one map, the fake speaks of the one built last among those that are still there.
 
 <a name="assertions"></a>
 ## Assertions
@@ -139,14 +139,31 @@ Each assertion throws an `AssertionError` that says what happened instead.
 <a name="running-the-app"></a>
 ## Running the App
 
-`flutter run -d flutter-tester` runs the whole app without a window, and its map is the pretended one. For another platform, such as desktop or the web during development, set the driver:
+`flutter run -d flutter-tester` runs the whole app without a window, and its map is the pretended one. For another platform, such as desktop or the web during development, set the driver in an env file of its own. Do not set it in `.env`: every build takes that file along, so a release on a phone would show the invented streets. `maps:doctor` warns when it does.
+
+Copy `.env` to `.env.pretended` and add the line:
 
 ```bash
-# .env
+# .env.pretended
 MAPS_DRIVER=pretended
 ```
 
-A release build on a phone draws the pretended map only when the config says so.
+List the file under `flutter: assets:` in `pubspec.yaml`, next to `.env`, and let `main` take the name from the command line:
+
+```dart
+await Magic.init(
+  envFileName: const String.fromEnvironment('ENV_FILE', defaultValue: '.env'),
+  configFactories: [
+    // ...
+  ],
+);
+```
+
+```bash
+flutter run -d chrome --dart-define=ENV_FILE=.env.pretended
+```
+
+The app reads one env file, so `.env.pretended` holds every value the app needs. Like `.env` it has to be there at build time, and holds no secrets. A release build on a phone draws the pretended map only when the config says so.
 
 <a name="gotchas"></a>
 ## Gotchas

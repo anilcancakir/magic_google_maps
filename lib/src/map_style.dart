@@ -19,7 +19,7 @@ final class MapStyle {
   /// Google's style JSON for each brightness; null draws Google's own look,
   /// which is a light one.
   ///
-  /// JSON that Google refuses leaves its own look and is reported through
+  /// JSON that Google refuses leaves the look as it was and is reported through
   /// `FlutterError.reportError`. The pretended map cannot read JSON: it takes
   /// [MapColors.light] and [MapColors.dark].
   const MapStyle({this.light, this.dark})

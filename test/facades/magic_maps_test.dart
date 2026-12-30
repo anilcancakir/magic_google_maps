@@ -173,6 +173,52 @@ void main() {
       expect(() => maps.tapMap(_here), throwsAssertionError);
     });
 
+    testWidgets('speaks of the last map that is still there', (
+      WidgetTester tester,
+    ) async {
+      final FakeMagicMaps maps = MagicMaps.fake();
+      // One instance, so that closing the second map does not build it again.
+      const Widget first = Expanded(
+        child: MagicMap(
+          position: _here,
+          marks: <MapMark>[
+            MapMark(id: 'first', position: _here, label: 'First'),
+          ],
+        ),
+      );
+      Widget app({bool second = false}) => mapApp(
+        Column(
+          children: <Widget>[
+            first,
+            if (second)
+              const Expanded(
+                child: MagicMap(
+                  position: _there,
+                  marks: <MapMark>[
+                    MapMark(id: 'second', position: _there, label: 'Second'),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(app());
+      await tester.pumpWidget(app(second: true));
+      maps
+        ..assertMarks(<String>['second'])
+        ..assertShows(_there);
+
+      await tester.pumpWidget(app());
+      maps
+        ..assertMarks(<String>['first'])
+        ..assertShows(_here);
+      expect(maps.view!.position, _here);
+
+      await tester.pumpWidget(mapApp(const SizedBox()));
+      expect(maps.marks, isEmpty);
+      expect(maps.view, isNull);
+    });
+
     test('goes away with unfake', () {
       MagicMaps.fake();
       expect(MagicMaps.driver, isA<FakeMagicMaps>());

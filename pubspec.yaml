@@ -32,6 +32,8 @@ dependencies:
   # 1.16.0 is the first release with `MagicPlatform.isFlutterTester`, which
   # picks the pretended map on Flutter's headless tester.
   magic: ">=1.16.0 <3.0.0"
+  # For `kThemeAnimationDuration`: how long a theme takes to change.
+  material_ui: ^1.11.0
 
 dev_dependencies:
   flutter_test:

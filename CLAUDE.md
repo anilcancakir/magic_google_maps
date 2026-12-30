@@ -46,7 +46,7 @@ skills/magic-maps/                   # Agent skill, installed with `npx skills a
 | Callback | When |
 |----------|------|
 | `onReady(port)` | Once, when the map has a size and can move. The controller moves through the port, whose `projection` is the one a running animation ends in |
-| `onRest(view)` | The camera came to rest, never during the `move` that caused it. `MagicMap` drops a rest at the place reported before |
+| `onRest(view)` | The camera came to rest, never during the `move` that caused it. `MagicMap` drops a rest at the place and direction reported before |
 | `onMarkTap(id)`, `onMapTap(position)` | Null when nobody listens or the map is still |
 
 A padding that changes keeps the camera's position, in the middle of the new free part. The semantics of the marks are the driver's too.

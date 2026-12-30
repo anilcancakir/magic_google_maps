@@ -45,7 +45,7 @@ flutter pub add magic_maps
 dart run magic:dowel plugin:install magic_maps
 ```
 
-The installer publishes `lib/config/magic_maps.dart`, registers `MagicMapsServiceProvider`, and writes the place of the key into the native files. It asks for no key. Make one for each platform in the [Google Cloud console](https://developers.google.com/maps/documentation/android-sdk/get-api-key) and type them into two files that git ignores:
+The installer publishes `lib/config/magic_maps.dart`, registers `MagicMapsServiceProvider`, and writes the place of the key into the native files; for an Objective-C app delegate it prints the lines to paste. It asks for no key. Make one for each platform in the [Google Cloud console](https://developers.google.com/maps/documentation/android-sdk/get-api-key) and type them into two files that git ignores:
 
 ```
 android/maps.properties    MAPS_API_KEY=<the Android key>
@@ -107,7 +107,7 @@ class _NearbyMapState extends State<NearbyMap> {
 }
 ```
 
-People scroll and zoom the map; `rotates` and `tilts` let them turn and tilt it. `onMoved` answers a `MapView` (position, zoom, bounds) once the camera rests. `_controller.fit(positions)` shows several places at once inside the part the padding leaves free. `interactive: false` makes a still map for a card, and `claimsGestures: true` keeps drags on the map inside a page that scrolls. The [map page](https://anilcancakir.com/magic/docs/maps/basics/map) covers all of it.
+People scroll and zoom the map; `rotates` and `tilts` let them turn and tilt it. `onMoved` answers a `MapView` (position, zoom, bounds) once the camera rests somewhere else or turned another way. `_controller.fit(positions)` shows several places at once inside the part the padding leaves free. `interactive: false` makes a still map for a card, and `claimsGestures: true` keeps drags on the map inside a page that scrolls. The [map page](https://anilcancakir.com/magic/docs/maps/basics/map) covers all of it.
 
 ## Your own marks
 

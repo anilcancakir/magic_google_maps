@@ -44,7 +44,7 @@ The map fills the space it is given, so give it a bounded one: an `Expanded`, a 
 | `marks` | none | The [marks](marks.md), each with an id of its own |
 | `onMarkTap` | none | Called with the id of a tapped mark |
 | `onMapTap` | none | Called with the `MapPosition` of a tap beside the marks |
-| `onMoved` | none | Called with a `MapView` once the camera rests somewhere else |
+| `onMoved` | none | Called with a `MapView` once the camera rests somewhere else, or turned another way |
 | `padding` | none | What covers the edges of the map, in logical pixels |
 | `controller` | none | A `MagicMapController` that moves the camera |
 | `style` | `MapStyle.calm()` | The [look of the ground](style.md) |
@@ -84,7 +84,7 @@ A changed `position` or `zoom` on the widget does not move the map.
 <a name="what-the-map-shows"></a>
 ## What the Map Shows
 
-`onMoved` answers the view once the camera rests, moved by a finger or by the controller. It is the place for a search in the area:
+`onMoved` answers the view once the camera rests somewhere else or turned another way, moved by a finger or by the controller. It is the place for a search in the area:
 
 ```dart
 import 'package:magic_maps/magic_maps.dart';

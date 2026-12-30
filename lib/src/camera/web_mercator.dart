@@ -40,4 +40,9 @@ abstract final class WebMercator {
   /// [distance] between two horizontal places, taken the short way round.
   static double shortWay(double distance) =>
       distance - (distance + 0.5).floorToDouble();
+
+  /// How far two angles in degrees lie apart, the short way round: 359 and 1
+  /// are 2 apart.
+  static double degreesApart(double a, double b) =>
+      shortWay((a - b) / 360).abs() * 360;
 }

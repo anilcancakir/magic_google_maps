@@ -11,7 +11,8 @@ import '../map_view.dart';
 /// The driver `MagicMaps.fake` installs: the pretended map, with a record of
 /// what the app shows on it and where it sends the camera.
 ///
-/// With more than one map on the screen it speaks of the one built last.
+/// With more than one map it speaks of the one built last among those that are
+/// still there.
 ///
 /// ```dart
 /// final FakeMagicMaps maps = MagicMaps.fake();
@@ -26,13 +27,18 @@ import '../map_view.dart';
 final class FakeMagicMaps implements MapDriver {
   final PretendedMapDriver _pretended = const PretendedMapDriver();
   final List<MapCamera> _moves = <MapCamera>[];
-  MapScene? _scene;
-  MapCameraPort? _port;
 
-  /// The marks on the map, or none before a map was built.
+  /// The maps that are there, the one built last at the end.
+  final List<_RecordedMapState> _maps = <_RecordedMapState>[];
+
+  MapScene? get _scene => _maps.lastOrNull?.widget.scene;
+
+  MapCameraPort? get _port => _maps.lastOrNull?.port;
+
+  /// The marks on the map, or none while there is no map.
   List<MapMark> get marks => _scene?.marks ?? const <MapMark>[];
 
-  /// What the map shows, or null before a map was built. During an animation it
+  /// What the map shows, or null while there is no map. During an animation it
   /// is the view the animation ends in.
   MapView? get view => _port?.projection.view;
 
@@ -40,20 +46,8 @@ final class FakeMagicMaps implements MapDriver {
   List<MapCamera> get moves => List<MapCamera>.unmodifiable(_moves);
 
   @override
-  Widget build(BuildContext context, MapScene scene) {
-    _scene = scene;
-
-    return _pretended.build(
-      context,
-      scene.reportingTo(
-        onReady: (MapCameraPort port) {
-          final _RecordingPort recording = _RecordingPort(port, _moves);
-          _port = recording;
-          scene.onReady(recording);
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context, MapScene scene) =>
+      _RecordedMap(fake: this, scene: scene);
 
   /// Taps the mark [id], whether it is in view or not.
   ///
@@ -168,6 +162,49 @@ final class FakeMagicMaps implements MapDriver {
 
   static String _ids(Iterable<MapMark> marks) =>
       marks.isEmpty ? 'none' : marks.map((MapMark mark) => mark.id).join(', ');
+}
+
+/// One map of the fake, which knows its scene and its camera while it is there.
+class _RecordedMap extends StatefulWidget {
+  const _RecordedMap({required this.fake, required this.scene});
+
+  final FakeMagicMaps fake;
+  final MapScene scene;
+
+  @override
+  State<_RecordedMap> createState() => _RecordedMapState();
+}
+
+class _RecordedMapState extends State<_RecordedMap> {
+  MapCameraPort? port;
+
+  @override
+  void dispose() {
+    widget.fake._maps.remove(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    widget.fake._maps
+      ..remove(this)
+      ..add(this);
+    final MapScene scene = widget.scene;
+
+    return widget.fake._pretended.build(
+      context,
+      scene.reportingTo(
+        onReady: (MapCameraPort ready) {
+          final _RecordingPort recording = _RecordingPort(
+            ready,
+            widget.fake._moves,
+          );
+          port = recording;
+          scene.onReady(recording);
+        },
+      ),
+    );
+  }
 }
 
 class _RecordingPort implements MapCameraPort {

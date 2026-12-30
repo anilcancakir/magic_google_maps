@@ -20,6 +20,8 @@ dart run magic:dowel plugin:install magic_maps
 
 Requires Dart >=3.13 and Flutter >=3.47. The installer writes `lib/config/magic_maps.dart`, `MagicMapsServiceProvider` and, through `maps:install`, the place of the key in the native files.
 
+An Objective-C app delegate is not edited: paste the lines `maps:install` prints into `AppDelegate.m` or `.mm`.
+
 1. The person types the keys: `MAPS_API_KEY=...` in `android/maps.properties` and in `ios/Flutter/Maps.xcconfig`. Git ignores both. Do not ask for a key in chat, and do not write one anywhere else.
 2. Run `dart run magic:dowel maps:doctor`. It names what is missing without printing a key.
 3. CocoaPods only: the app adds `app_settings: ^7.0.0`, because `magic` needs a podspec.
@@ -35,9 +37,9 @@ Requires Dart >=3.13 and Flutter >=3.47. The installer writes `lib/config/magic_
 7. Keep `size` tight: what reaches out of it is cut off, and the whole box takes taps. Set `anchor` to `Alignment.bottomCenter` for a pin.
 8. `label` is what a screen reader says. Every mark is reachable, also outside the view. Where a list on the page has the same places, pass `excludeFromSemantics: true`.
 9. A still map in a card is `interactive: false`; its taps go to the card. A map inside a page that scrolls needs `claimsGestures: true` to take vertical drags.
-10. `onMoved` comes once the camera rests, not on each frame and not for the start. Search the area from `view.bounds` there.
+10. `onMoved` comes once the camera rests somewhere else or turned another way, not on each frame and not for the start. Search the area from `view.bounds` there.
 11. Let the brightness follow the app. Use `MapStyle.calm(hidesShops: true)` or colours of your own before you write style JSON; `MapStyle` JSON does not reach the pretended map.
-12. The driver `google` throws an `UnsupportedError` on the web and on desktop. Set `MAPS_DRIVER=pretended` there. Do not choose the driver by hand for tests: `flutter test` and `flutter-tester` take the pretended one themselves.
+12. The driver `google` throws an `UnsupportedError` on the web and on desktop. Set `MAPS_DRIVER=pretended` there in an env file of its own, never in `.env`, which every build takes along (a release on a phone would show invented streets): copy `.env` to `.env.pretended`, add the line, list it under the assets, pass `envFileName: const String.fromEnvironment('ENV_FILE', defaultValue: '.env')` to `Magic.init` and run with `--dart-define=ENV_FILE=.env.pretended`. Do not choose the driver by hand for tests: `flutter test` and `flutter-tester` take the pretended one themselves.
 13. A phone that ends the app at the first map has no key; a grey map with Google's name has a wrong one, a key without the Maps SDK, or a restriction that does not match the app. Run the doctor first, then check the Google Cloud console.
 
 ## Testing

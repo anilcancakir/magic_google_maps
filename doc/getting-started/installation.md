@@ -35,6 +35,8 @@ The barrel is the only import of the app; everything under `src/` is private. Th
 | `ios/Runner/Info.plist` | `GoogleMapsApiKey`, with the variable |
 | `ios/Runner/AppDelegate.swift` | `GMSServices.provideAPIKey`, before anything else at launch |
 
+An app whose delegate is Objective-C (`AppDelegate.m` or `AppDelegate.mm`) gets the [lines to paste](#ios-by-hand) printed instead; the other files are written.
+
 You can run `dart run magic:dowel maps:install` again at any time, and `--dry-run` writes nothing. It leaves alone what is already there: a config you edited, keys you typed, and an app that hands Google its key in another way. Where a file has a shape it does not know, it prints the lines to add.
 
 <a name="requirements"></a>
@@ -75,7 +77,7 @@ Do not put a key into `.env` or into Dart. On Android the SDK takes it from the 
 dart run magic:dowel maps:doctor
 ```
 
-It follows the key through the files above and names each gap: a missing line, an empty file, a key in plain text, or a key file git sees. It prints no key, and exits with 1 when something is missing.
+It follows the key through the files above and names each gap: a missing line, an empty file, a key in plain text, or a key file git sees. It prints no key, and exits with 1 when something is missing. It also warns, without failing, when `.env` chooses the [pretended map](../guides/testing.md#running-the-app).
 
 | What the phone does | What is wrong |
 |:--------------------|:--------------|
@@ -106,13 +108,19 @@ In `android/app/src/main/AndroidManifest.xml`, inside `<application>`:
     android:value="${mapsApiKey}"/>
 ```
 
-In `android/app/build.gradle.kts`, inside `defaultConfig`:
+In `android/app/build.gradle.kts`, at the top of the file:
 
 ```kotlin
-manifestPlaceholders["mapsApiKey"] = rootProject.file("maps.properties")
-    .takeIf { it.exists() }?.readLines()
-    ?.firstOrNull { it.startsWith("MAPS_API_KEY=") }
-    ?.substringAfter("=")?.trim().orEmpty()
+import java.util.Properties
+```
+
+and inside `defaultConfig`:
+
+```kotlin
+manifestPlaceholders["mapsApiKey"] = Properties().apply {
+    val source = rootProject.file("maps.properties")
+    if (source.exists()) source.inputStream().use { load(it) }
+}.getProperty("MAPS_API_KEY", "").trim()
 ```
 
 <a name="ios-by-hand"></a>
@@ -140,6 +148,15 @@ if let key = Bundle.main.object(forInfoDictionaryKey: "GoogleMapsApiKey") as? St
 ```
 
 It is the same place for an app delegate that conforms to `FlutterImplicitEngineDelegate`.
+
+In an Objective-C `AppDelegate.m` or `.mm`, with `#import <GoogleMaps/GoogleMaps.h>` at the top, first in `application:didFinishLaunchingWithOptions:`:
+
+```objc
+NSString *mapsKey = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"GoogleMapsApiKey"];
+if (mapsKey.length > 0) {
+  [GMSServices provideAPIKey:mapsKey];
+}
+```
 
 <a name="related-documentation"></a>
 ## Related Documentation

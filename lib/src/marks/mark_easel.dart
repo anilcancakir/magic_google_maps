@@ -15,12 +15,15 @@ typedef MarkDrawn = void Function(Uint8List png, {required bool isLast});
 ///
 /// It hands over a first picture as soon as it is painted, and a last one when
 /// the images of the mark have loaded or failed. Where they were in memory
-/// already, the first one is the last one.
+/// already, the first one is the last one. While the theme changes it hands
+/// over none: a builder that reads the theme would be painted between the two.
 class MarkEasel extends StatefulWidget {
   /// An easel for [figure] at [ratio] physical pixels for each logical one.
   const MarkEasel({
     required this.figure,
     required this.ratio,
+    required this.isThemeChanging,
+    required this.onRepaint,
     required this.onDrawn,
     super.key,
   });
@@ -30,6 +33,12 @@ class MarkEasel extends StatefulWidget {
 
   /// Physical pixels for each logical one.
   final double ratio;
+
+  /// Whether the theme of the app may still be on its way to another one.
+  final bool isThemeChanging;
+
+  /// Called after each paint while [isThemeChanging].
+  final VoidCallback onRepaint;
 
   /// Called with each picture.
   final MarkDrawn onDrawn;
@@ -73,9 +82,19 @@ class _MarkEaselState extends State<MarkEasel> {
     );
   }
 
+  @override
+  void didUpdateWidget(MarkEasel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isThemeChanging && !widget.isThemeChanging) {
+      _canvas.currentContext?.findRenderObject()?.markNeedsPaint();
+    }
+  }
+
   Future<void> _onLoaded() async {
     if (!mounted) return;
     _hasLoaded = true;
+    // The picture with the images has tries of its own.
+    _empty = 0;
     if (!_isPainted) return;
 
     // The image widget paints what it was just given in the next frame.
@@ -88,12 +107,13 @@ class _MarkEaselState extends State<MarkEasel> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _isDone) return;
       _isPainted = true;
+      if (widget.isThemeChanging) widget.onRepaint();
       unawaited(_draw());
     });
   }
 
   Future<void> _draw() async {
-    if (_isDone) return;
+    if (_isDone || widget.isThemeChanging) return;
     final int turn = ++_turn;
     final bool isLast = _hasLoaded;
     final RenderRepaintBoundary canvas =

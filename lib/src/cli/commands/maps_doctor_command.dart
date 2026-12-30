@@ -73,6 +73,13 @@ class MapsDoctorCommand extends DowelCommand {
     }
 
     ctx.output.writeln('');
+    if (_shipsPretendedMap(files)) {
+      ctx.output.warning(
+        '.env sets MAPS_DRIVER=pretended, and every build takes .env along: a '
+        'release on a phone shows the invented map. Give the pretended map an '
+        'env file of its own.',
+      );
+    }
     if (count == 0) {
       ctx.output.success('Every place of the key is filled.');
       return 0;
@@ -125,18 +132,23 @@ class MapsDoctorCommand extends DowelCommand {
     ];
   }
 
+  /// `.env` is built into every app, so what it says about the driver ships.
+  bool _shipsPretendedMap(NativeFiles files) => RegExp(
+    '^[ \\t]*(export[ \\t]+)?MAPS_DRIVER[ \\t]*=[ \\t]*["\']?pretended\\b',
+    multiLine: true,
+  ).hasMatch(files.read('.env') ?? '');
+
   List<String> _ios(NativeFiles files) {
-    final String delegate = (files.read(NativeFiles.appDelegate) ?? '')
-        .replaceAll(RegExp(r'^\s*//.*$', multiLine: true), '');
-    if (!delegate.contains('provideAPIKey(')) {
-      return const <String>[
-        '${NativeFiles.appDelegate} does not call GMSServices.provideAPIKey.',
-      ];
+    final String path = files.delegate;
+    final String delegate = files.code(path);
+    // Swift calls `provideAPIKey(key)`, Objective-C `provideAPIKey:key`.
+    if (!RegExp(r'provideAPIKey\s*[(:]').hasMatch(delegate)) {
+      return <String>['$path does not call GMSServices.provideAPIKey.'];
     }
-    if (RegExp(r'provideAPIKey\(\s*"').hasMatch(delegate)) {
-      return const <String>[
-        '${NativeFiles.appDelegate} holds a key in plain text. Move it to '
-            '${NativeFiles.xcconfig} and read it from Info.plist.',
+    if (RegExp(r'provideAPIKey\s*(\(\s*"|:\s*@")').hasMatch(delegate)) {
+      return <String>[
+        '$path holds a key in plain text. Move it to ${NativeFiles.xcconfig} '
+            'and read it from Info.plist.',
       ];
     }
     // A key from somewhere else is the app's own way.

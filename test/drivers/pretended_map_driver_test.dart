@@ -45,6 +45,35 @@ void main() {
       expect(places, isEmpty);
     });
 
+    testWidgets('a mark keeps its tap where nobody listens for it', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      final List<MapPosition> places = <MapPosition>[];
+      await tester.pumpWidget(
+        mapApp(
+          MagicMap(
+            position: _centre,
+            marks: const <MapMark>[_a],
+            onMapTap: places.add,
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(MapMark.keyOf('a')));
+      await tester.pumpAndSettle();
+
+      expect(places, isEmpty);
+      expect(
+        tester
+            .getSemantics(find.bySemanticsLabel('First'))
+            .getSemanticsData()
+            .hasAction(SemanticsAction.tap),
+        isFalse,
+      );
+      handle.dispose();
+    });
+
     testWidgets('a tap beside the marks names the place', (
       WidgetTester tester,
     ) async {

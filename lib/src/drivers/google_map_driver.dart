@@ -4,9 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:material_ui/material_ui.dart' show kThemeAnimationDuration;
 
 import '../camera/map_camera.dart';
 import '../camera/map_projection.dart';
+import '../camera/web_mercator.dart';
 import '../map_mark.dart';
 import '../map_position.dart';
 import '../marks/mark_easel.dart';
@@ -55,6 +57,13 @@ class _GoogleMapViewState extends State<_GoogleMapView>
   GoogleMapController? _google;
   late MapCamera _camera = widget.scene.start;
   MapCamera? _goal;
+
+  /// Whether a finger was on the map since it was last sent to a [_goal].
+  bool _isTouched = false;
+
+  /// Runs while the theme of the app may still be changing.
+  Timer? _themeChange;
+
   double _tilt = 0;
   Size _size = Size.zero;
 
@@ -74,6 +83,24 @@ class _GoogleMapViewState extends State<_GoogleMapView>
     if (before.style.jsonFor(before.brightness) != _json) {
       _afterUpdate(() => unawaited(_reportStyleError()));
     }
+    if (before.brightness != widget.scene.brightness) _awaitTheme();
+  }
+
+  @override
+  void dispose() {
+    _themeChange?.cancel();
+    super.dispose();
+  }
+
+  /// A new brightness comes with a theme that takes a while to change. Each
+  /// repaint of an easel starts the wait again, so that it outlasts a theme
+  /// that takes longer than usual.
+  void _awaitTheme() {
+    _themeChange?.cancel();
+    _themeChange = Timer(
+      kThemeAnimationDuration,
+      () => setState(() => _themeChange = null),
+    );
   }
 
   /// Holds the position in the middle of the new free part: what the SDK does
@@ -133,6 +160,7 @@ class _GoogleMapViewState extends State<_GoogleMapView>
     );
 
     _goal = camera;
+    _isTouched = false;
     unawaited(
       animated && !MediaQuery.disableAnimationsOf(context)
           ? google.animateCamera(update, duration: _glide)
@@ -152,10 +180,28 @@ class _GoogleMapViewState extends State<_GoogleMapView>
   void _onCameraIdle() {
     if (!mounted) return;
 
-    // The marks' semantics follow the camera when it rests.
-    setState(() => _goal = null);
-    widget.scene.onRest(projection.view);
+    // The marks' semantics follow the camera when it rests. A rest may still
+    // be on its way from before the last move: the goal stays until the camera
+    // is there, or a finger took the map from it.
+    final MapCamera? goal = _goal;
+    setState(() {
+      if (goal != null && (_isTouched || _hasReached(goal))) _goal = null;
+    });
+    widget.scene.onRest(_projectionOf(_camera).view);
   }
+
+  /// Whether the camera is where [goal] is, give or take what the SDK rounds.
+  bool _hasReached(MapCamera goal) =>
+      (_camera.position.latitude - goal.position.latitude).abs() < 1e-5 &&
+      WebMercator.degreesApart(
+            _camera.position.longitude,
+            goal.position.longitude,
+          ) <
+          1e-5 &&
+      (_camera.zoom - goal.zoom).abs() < 1e-2 &&
+      WebMercator.degreesApart(_camera.bearing, goal.bearing) < 0.1;
+
+  void _onFinger(PointerEvent _) => _isTouched = true;
 
   void _onDrawn(MarkLook look, Uint8List png, {required bool isLast}) {
     setState(
@@ -212,7 +258,15 @@ class _GoogleMapViewState extends State<_GoogleMapView>
           children: <Widget>[
             for (final MapEntry<MarkLook, MarkFigure> entry in undrawn.entries)
               _easel(entry.key, entry.value),
-            Positioned.fill(child: ExcludeSemantics(child: _map(markers))),
+            Positioned.fill(
+              child: ExcludeSemantics(
+                child: Listener(
+                  onPointerDown: _onFinger,
+                  onPointerMove: _onFinger,
+                  child: _map(markers),
+                ),
+              ),
+            ),
             ...semantics,
           ],
         ),
@@ -314,6 +368,8 @@ class _GoogleMapViewState extends State<_GoogleMapView>
           child: MarkEasel(
             figure: figure,
             ratio: look.ratio,
+            isThemeChanging: _themeChange != null,
+            onRepaint: _awaitTheme,
             onDrawn: (Uint8List png, {required bool isLast}) =>
                 _onDrawn(look, png, isLast: isLast),
           ),

@@ -19,8 +19,19 @@ class NativeFiles {
   /// Where the Android key is typed. Git ignores it.
   static const String properties = 'android/maps.properties';
 
-  /// The class that starts the iOS app.
+  /// The class that starts an iOS app written in Swift.
   static const String appDelegate = 'ios/Runner/AppDelegate.swift';
+
+  static const List<String> _delegates = <String>[
+    appDelegate,
+    'ios/Runner/AppDelegate.m',
+    'ios/Runner/AppDelegate.mm',
+  ];
+
+  /// Comments, and the strings that keep what looks like one.
+  static final RegExp _comments = RegExp(
+    r'("(?:\\.|[^"\\\n])*")|//[^\n]*|/\*[\s\S]*?\*/',
+  );
 
   /// The settings of the iOS app.
   static const String infoPlist = 'ios/Runner/Info.plist';
@@ -46,6 +57,20 @@ class NativeFiles {
 
     return file.existsSync() ? file.readAsStringSync() : null;
   }
+
+  /// The Swift or Objective-C file without its comments, empty when it does not
+  /// exist.
+  String code(String path) => (read(path) ?? '').replaceAllMapped(
+    _comments,
+    (Match match) => match.group(1) ?? '',
+  );
+
+  /// The class that starts the iOS app, in Swift or Objective-C. [appDelegate]
+  /// when there is none.
+  String get delegate => _delegates.firstWhere(
+    (String path) => File('$root/$path').existsSync(),
+    orElse: () => appDelegate,
+  );
 
   /// The app's Gradle file in Kotlin or Groovy, or null when it has none.
   String? get gradle => <String>[

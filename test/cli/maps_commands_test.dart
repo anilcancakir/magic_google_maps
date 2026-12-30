@@ -95,6 +95,21 @@ import Flutter
 }
 ''';
 
+const String _objcDelegate = '''
+#import "AppDelegate.h"
+#import "GeneratedPluginRegistrant.h"
+
+@implementation AppDelegate
+
+- (BOOL)application:(UIApplication *)application
+    didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+  [GeneratedPluginRegistrant registerWithRegistry:self];
+  return [super application:application didFinishLaunchingWithOptions:launchOptions];
+}
+
+@end
+''';
+
 const String _appConfig = '''
 import 'package:magic/magic.dart';
 
@@ -259,6 +274,101 @@ void main() {
             lessThan(swift.indexOf('GeneratedPluginRegistrant')),
           );
         }
+      });
+    }
+
+    test('reads the key file in Kotlin as Java reads properties', () async {
+      await install();
+      final String script = read('android/app/build.gradle.kts');
+
+      expect(script, startsWith('import java.util.Properties\n'));
+      expect(script, contains('.getProperty("MAPS_API_KEY", "")'));
+      expect(script, isNot(contains('startsWith')));
+
+      write('android/maps.properties', 'MAPS_API_KEY = $_key\n');
+      write('ios/Flutter/Maps.xcconfig', 'MAPS_API_KEY = $_key\n');
+      expect((await doctor()).$1, 0);
+      final Map<String, String> before = snapshot();
+      await install();
+      expect(snapshot(), before);
+    });
+
+    test('a commented out call is no call', () async {
+      write(
+        'ios/Runner/AppDelegate.swift',
+        _implicitDelegate.replaceFirst(
+          '    return super',
+          '    // GMSServices.provideAPIKey(Secrets.maps)\n'
+              '    /* import GoogleMaps */\n'
+              '    return super',
+        ),
+      );
+
+      await install();
+
+      final String swift = read('ios/Runner/AppDelegate.swift');
+      expect(swift, contains(RegExp(r'^import GoogleMaps$', multiLine: true)));
+      expect(swift, contains('GMSServices.provideAPIKey(key)'));
+    });
+
+    for (final String name in <String>['AppDelegate.m', 'AppDelegate.mm']) {
+      test('says what to paste into $name, and writes the rest', () async {
+        File('${root.path}/ios/Runner/AppDelegate.swift').deleteSync();
+        write('ios/Runner/$name', _objcDelegate);
+
+        final (int code, String output) = await install();
+
+        expect(code, 0, reason: output);
+        expect(output, contains('#import <GoogleMaps/GoogleMaps.h>'));
+        expect(output, contains('[GMSServices provideAPIKey:mapsKey];'));
+        expect(read('ios/Runner/$name'), _objcDelegate);
+        expect(exists('ios/Runner/AppDelegate.swift'), isFalse);
+        expect(exists('ios/Flutter/Maps.xcconfig'), isTrue);
+        expect(
+          (await doctor()).$2,
+          contains('$name does not call GMSServices.provideAPIKey'),
+        );
+
+        // With the lines pasted, the way is whole and stays as it is.
+        write(
+          'ios/Runner/$name',
+          _objcDelegate.replaceFirst(
+            '  [GeneratedPluginRegistrant',
+            '  NSString *mapsKey = [[NSBundle mainBundle] '
+                'objectForInfoDictionaryKey:@"GoogleMapsApiKey"];\n'
+                '  [GMSServices provideAPIKey:mapsKey];\n'
+                '  [GeneratedPluginRegistrant',
+          ),
+        );
+        write('android/maps.properties', 'MAPS_API_KEY=$_key\n');
+        write('ios/Flutter/Maps.xcconfig', 'MAPS_API_KEY=$_key\n');
+        final Map<String, String> before = snapshot();
+        await install();
+        expect(snapshot(), before);
+        expect((await doctor()).$1, 0);
+      });
+
+      test('leaves a key that $name hands over another way', () async {
+        File('${root.path}/ios/Runner/AppDelegate.swift').deleteSync();
+        final String delegate = _objcDelegate.replaceFirst(
+          '  [GeneratedPluginRegistrant',
+          '  [GMSServices provideAPIKey:Secrets.maps];\n'
+              '  [GeneratedPluginRegistrant',
+        );
+        write('ios/Runner/$name', delegate);
+
+        final (int code, String output) = await install();
+
+        expect(code, 0, reason: output);
+        expect(output, isNot(contains('provideAPIKey:mapsKey')));
+        expect(read('ios/Runner/$name'), delegate);
+        expect(read('ios/Runner/Info.plist'), _plist);
+        expect(exists('ios/Flutter/Maps.xcconfig'), isFalse);
+        expect(
+          read('ios/Flutter/Debug.xcconfig'),
+          '#include "Generated.xcconfig"\n',
+        );
+        expect((await doctor()).$2, contains('iOS\n  ok'));
       });
     }
 
@@ -450,6 +560,34 @@ void main() {
         (await doctor()).$2,
         contains('AppDelegate.swift holds a key in plain text'),
       );
+    });
+
+    test('names a key in plain text in an Objective-C delegate', () async {
+      File('${root.path}/ios/Runner/AppDelegate.swift').deleteSync();
+      write(
+        'ios/Runner/AppDelegate.m',
+        '[GMSServices provideAPIKey:@"$_key"];\n',
+      );
+
+      expect(
+        (await doctor()).$2,
+        contains('AppDelegate.m holds a key in plain text'),
+      );
+    });
+
+    test('warns when .env ships the pretended map', () async {
+      await install();
+      write('android/maps.properties', 'MAPS_API_KEY=$_key\n');
+      write('ios/Flutter/Maps.xcconfig', 'MAPS_API_KEY=$_key\n');
+      write('.env', 'APP_NAME=Example\nMAPS_DRIVER=google\n');
+      expect((await doctor()).$2, isNot(contains('MAPS_DRIVER')));
+
+      write('.env', 'APP_NAME=Example\nMAPS_DRIVER="pretended" # web\n');
+      final (int code, String output) = await doctor();
+
+      expect(code, 0, reason: output);
+      expect(output, contains('.env sets MAPS_DRIVER=pretended'));
+      expect(output, isNot(contains('Example')));
     });
 
     test('names a break in the middle of the way', () async {
