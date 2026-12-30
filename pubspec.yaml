@@ -1,0 +1,41 @@
+name: magic_maps
+description: "Google Maps for Magic apps on Android and iOS: Flutter widgets as marks, a light and dark style, and a pretended map for tests that needs no key."
+version: 1.0.0
+homepage: https://anilcancakir.com/magic/maps
+repository: https://github.com/anilcancakir/magic_maps
+issue_tracker: https://github.com/anilcancakir/magic_maps/issues
+
+topics:
+  - maps
+  - google-maps
+  - map
+  - magic
+
+# Where the default driver draws. The pretended one draws on every platform.
+platforms:
+  android:
+  ios:
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Runs install.yaml through `dart run magic:dowel plugin:install`, and
+  # `maps:install` and `maps:doctor`. The runtime barrel never imports it.
+  dowel: ^1.0.0
+  # The map of the `google` driver. Its iOS SDK packages are the app's choice,
+  # so none is listed here.
+  google_maps_flutter: ^2.20.1
+  # 1.16.0 is the first release with `MagicPlatform.isFlutterTester`, which
+  # picks the pretended map on Flutter's headless tester.
+  magic: ">=1.16.0 <3.0.0"
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  # The test seam of the Google driver's own tests.
+  google_maps_flutter_platform_interface: ^2.0.0
