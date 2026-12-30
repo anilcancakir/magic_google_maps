@@ -1,0 +1,65 @@
+# magic_maps
+
+> A map with the app's own marks for Flutter apps on Magic: `MagicMap` draws Google Maps on Android and iOS with Flutter widgets as marks, and a pretended map in tests, on `flutter-tester` and by config. `MagicMapController` moves it, `MapStyle` colours it for light and dark, `MagicMaps.fake` asserts on it, `maps:install` and `maps:doctor` look after the native key.
+
+**Stack**: Flutter >=3.47.0 · Dart >=3.13.0 · Runtime deps: google_maps_flutter, magic; dowel runs the installer. Google's map needs Android 7.0 (API 24) or iOS 15.0 and later, and a key for each.
+
+**Setup**:
+
+```bash
+flutter pub add magic_maps
+dart run magic:dowel plugin:install magic_maps
+dart run magic:dowel maps:doctor
+```
+
+- The installer writes `lib/config/magic_maps.dart`, `MagicMapsServiceProvider` and the place of the key. The keys go by hand into `android/maps.properties` and `ios/Flutter/Maps.xcconfig` (`MAPS_API_KEY=...`), both in `.gitignore`.
+- No key: the app ends when the first Google map opens. Wrong key: a grey map. Dart sees neither.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:magic_maps/magic_maps.dart';
+
+Widget map(MagicMapController controller, String? selected) => MagicMap(
+  position: const MapPosition(41.0214, 28.9756),
+  zoom: 14,
+  controller: controller,
+  padding: const EdgeInsets.only(bottom: 320),
+  marks: <MapMark>[
+    MapMark(
+      id: 'harbour',
+      position: const MapPosition(41.0214, 28.9756),
+      label: 'Harbour',
+      selected: selected == 'harbour',
+    ),
+  ],
+  onMarkTap: (id) => controller.moveTo(const MapPosition(41.0214, 28.9756)),
+);
+```
+
+## API
+
+- `MagicMap({required MapPosition position, double zoom = 14, List<MapMark> marks, ValueChanged<String>? onMarkTap, ValueChanged<MapPosition>? onMapTap, ValueChanged<MapView>? onMoved, EdgeInsets padding, MagicMapController? controller, MapStyle? style, Brightness? brightness, bool interactive = true, bool rotates = false, bool tilts = false, bool claimsGestures = false, bool excludeFromSemantics = false})`: fills a bounded space. `position` and `zoom` count at the start only. `onMoved` comes once the camera rests elsewhere, not for the start. `style` null is `MapStyle.calm()`; `brightness` null follows `WindTheme`, else the system. `interactive: false` lets taps through to what lies around the map.
+- `MapMark({required String id, required MapPosition position, required String label, bool selected = false, MapMarkBuilder? builder, Size size = const Size(40, 40), Alignment anchor = Alignment.center, Object? cacheKey, List<ImageProvider> images})`: ids are unique in a map. Without `builder`: a pin in the theme's `primary` colour. One bitmap for each look (`cacheKey`, else `id`; `selected`, `size`, brightness, pixel ratio). `images`: what the builder loads, so that the bitmap is drawn again with them. `MapMark.keyOf(id)`: the widget key on the pretended map.
+- `MagicMapController`: `moveTo(MapPosition, {double? zoom, bool animated = true})`, `fit(List<MapPosition>, {EdgeInsets margin = all(32), double maxZoom = 16, bool animated = true})`, `MapView? view`. Both work before the map is there (the last one counts); an empty list does nothing. One map for each controller; nothing to dispose.
+- `MapPosition(latitude, longitude)` in WGS 84 degrees, `MapBounds(southWest, northEast)` with `contains`, `MapView(position, zoom, bounds)`: the part the padding leaves free.
+- `MapStyle({String? light, String? dark})` takes Google style JSON; `MapStyle.calm({MapColors light, MapColors dark, bool hidesShops = false, bool hidesTransit = false})`. `MapColors({ground, water, road, label, park})`, with `MapColors.light` and `MapColors.dark`.
+- `MagicMaps.driver`, `MagicMaps.fake()`, `MagicMaps.unfake()`. Drivers: `GoogleMapDriver`, `PretendedMapDriver`, or a `MapDriver` of your own bound as `MagicMaps.binding`.
+
+## Drivers
+
+- Config `magic_maps.driver`: `google` (default, Android and iOS only, elsewhere an `UnsupportedError`) or `pretended` (every platform). Another name: `ArgumentError` when the first map is built.
+- `flutter test` and `flutter run -d flutter-tester` take the pretended map whatever the config says. A phone never does by itself.
+- The pretended map invents its streets, draws the marks as widgets, takes taps, drags, pinches and the mouse wheel, and ignores `rotates` and `tilts`.
+- No routes, no search of places, no position of the device (`magic_location` has that), no clusters.
+
+## Testing API
+
+- `package:magic_maps/testing.dart`: `FakeMagicMaps` from `MagicMaps.fake()`; read `marks`, `view`, `moves`; act with `tapMark(id)`, `tapMap(position)`; assert with `assertMark(id)`, `assertMarks(ids)`, `assertSelected(id)`, `assertNothingSelected()`, `assertShows(position)`, `assertMoved()`, `assertNotMoved()`. Call `MagicMaps.unfake()` in `tearDown`.
+
+## Rules for agents
+
+- Import only `magic_maps.dart` and, in tests, `testing.dart`; everything under `src/` is private.
+- Move the map with the controller, never by changing `position`.
+- Name everything `builder` draws in `cacheKey`, and its images in `images`.
+- Never write a key into Dart, `.env`, the manifest or `Info.plist`; never print one.
+- After a native change run `dart run magic:dowel maps:doctor`.
