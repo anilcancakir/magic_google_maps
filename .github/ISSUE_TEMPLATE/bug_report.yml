@@ -1,0 +1,72 @@
+name: Bug Report
+description: Report a bug in magic_maps
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A bug is easier to fix when it names the device, the
+        driver (`google` or `pretended`) and what the map showed. For a map that is
+        grey or an app that ends, add what `dart run magic:dowel maps:doctor` says.
+        Leave your key out.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What went wrong? Name what the map showed and what you expected.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: |
+        For example:
+        1. Show two marks with a `builder`
+        2. Select one of them
+        3. The other one disappears
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android
+        - iOS
+        - flutter-tester or a widget test
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and system version
+      placeholder: "Pixel 9, Android 16"
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: magic_maps Version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: flutter-doctor
+    attributes:
+      label: flutter doctor -v
+      render: shell
